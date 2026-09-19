@@ -42,33 +42,42 @@ const RESOURCE_ICONS: Record<string, typeof Server> = {
 };
 
 // Status styling maps
-const STATUS_COLORS: Record<ResourceStatus, string> = {
+const STATUS_COLORS: Record<string, string> = {
   safe: 'text-green-500',
   warning: 'text-amber-500',
   critical: 'text-red-500',
 };
 
-const STATUS_ICONS: Record<ResourceStatus, typeof CheckCircle2> = {
+const STATUS_ICONS: Record<string, typeof CheckCircle2> = {
   safe: CheckCircle2,
   warning: AlertTriangle,
   critical: XCircle,
 };
 
-const ALERT_STYLES: Record<AlertType, string> = {
+const ALERT_STYLES: Record<string, string> = {
   critical: 'border-red-500/50 bg-red-500/5',
+  high: 'border-red-500/50 bg-red-500/5',
   warning: 'border-amber-500/50 bg-amber-500/5',
+  medium: 'border-amber-500/50 bg-amber-500/5',
+  low: 'border-blue-500/50 bg-blue-500/5',
   info: 'border-blue-500/50 bg-blue-500/5',
 };
 
-const ALERT_ICONS: Record<AlertType, typeof XCircle> = {
+const ALERT_ICONS: Record<string, typeof XCircle> = {
   critical: XCircle,
+  high: XCircle,
   warning: AlertTriangle,
+  medium: AlertTriangle,
+  low: Activity,
   info: Activity,
 };
 
-const ALERT_COLORS: Record<AlertType, string> = {
+const ALERT_COLORS: Record<string, string> = {
   critical: 'text-red-500',
+  high: 'text-red-500',
   warning: 'text-amber-500',
+  medium: 'text-amber-500',
+  low: 'text-blue-500',
   info: 'text-blue-500',
 };
 
@@ -265,7 +274,7 @@ export function DashboardPage() {
             </>
           ) : (
             resources?.map((resource) => {
-              const StatusIcon = STATUS_ICONS[resource.status];
+              const StatusIcon = STATUS_ICONS[resource.status] || CheckCircle2;
               const ResourceIcon = RESOURCE_ICONS[resource.type || 'ec2'] || Server;
 
               return (
@@ -362,16 +371,16 @@ export function DashboardPage() {
                 ) : (
                   <div className="space-y-4">
                     {alerts?.map((alert) => {
-                      const AlertIcon = ALERT_ICONS[alert.type];
+                      const AlertIcon = ALERT_ICONS[alert.type] || Activity;
 
                       return (
                         <div
                           key={alert.id}
-                          className={`p-4 rounded-lg border ${ALERT_STYLES[alert.type]}`}
+                          className={`p-4 rounded-lg border ${ALERT_STYLES[alert.type] || 'border-blue-500/50 bg-blue-500/5'}`}
                         >
                           <div className="flex gap-3">
                             <AlertIcon
-                              className={`w-5 h-5 flex-shrink-0 mt-0.5 ${ALERT_COLORS[alert.type]}`}
+                              className={`w-5 h-5 flex-shrink-0 mt-0.5 ${ALERT_COLORS[alert.type] || 'text-blue-500'}`}
                               aria-hidden="true"
                             />
                             <div className="flex-1 min-w-0">

@@ -217,7 +217,7 @@ export function SearchDialog({ resources, open, onOpenChange, onResourceSelect }
                             </p>
                             {filteredResources.map((resource) => {
                                 const ResourceIcon = RESOURCE_ICONS[resource.type || 'ec2'] || Server;
-                                const StatusIcon = STATUS_ICONS[resource.status];
+                                const StatusIcon = STATUS_ICONS[resource.status] || CheckCircle2;
 
                                 return (
                                     <button

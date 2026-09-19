@@ -252,10 +252,10 @@ export function TeamManagementPage() {
                         <CardContent className="p-0">
                             <div className="divide-y divide-border">
                                 {members.map((member) => {
-                                    const roleConfig = ROLE_CONFIG[member.role];
-                                    const statusConfig = STATUS_CONFIG[member.status];
-                                    const RoleIcon = roleConfig.icon;
-                                    const StatusIcon = statusConfig.icon;
+                                    const roleConfig = ROLE_CONFIG[member.role] || ROLE_CONFIG.viewer;
+                                    const statusConfig = STATUS_CONFIG[member.status] || STATUS_CONFIG.active;
+                                    const RoleIcon = roleConfig.icon || Shield;
+                                    const StatusIcon = statusConfig.icon || CheckCircle2;
 
                                     return (
                                         <div
@@ -500,11 +500,12 @@ export function TeamManagementPage() {
                                         <label className="text-xs text-muted-foreground uppercase">Status</label>
                                         <div className="flex items-center gap-1 mt-1">
                                             {(() => {
-                                                const StatusIcon = STATUS_CONFIG[selectedMember.status].icon;
+                                                const mStatusConfig = STATUS_CONFIG[selectedMember.status] || STATUS_CONFIG.active;
+                                                const StatusIcon = mStatusConfig.icon || CheckCircle2;
                                                 return (
                                                     <>
-                                                        <StatusIcon className={`w-4 h-4 ${STATUS_CONFIG[selectedMember.status].color}`} />
-                                                        <span>{STATUS_CONFIG[selectedMember.status].label}</span>
+                                                        <StatusIcon className={`w-4 h-4 ${mStatusConfig.color}`} />
+                                                        <span>{mStatusConfig.label}</span>
                                                     </>
                                                 );
                                             })()}

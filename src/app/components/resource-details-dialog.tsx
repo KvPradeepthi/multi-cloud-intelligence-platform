@@ -80,8 +80,8 @@ export function ResourceDetailsDialog({ resource, open, onOpenChange }: Resource
     if (!resource) return null;
 
     const ResourceIcon = RESOURCE_ICONS[resource.type || 'ec2'] || Server;
-    const statusConfig = STATUS_CONFIGS[resource.status];
-    const StatusIcon = statusConfig.icon;
+    const statusConfig = STATUS_CONFIGS[resource.status] || STATUS_CONFIGS.safe;
+    const StatusIcon = statusConfig.icon || CheckCircle2;
     const details = getResourceDetails(resource);
 
     const handleCopyArn = () => {

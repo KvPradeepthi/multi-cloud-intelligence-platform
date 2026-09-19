@@ -6,7 +6,7 @@
 export type ResourceStatus = 'safe' | 'warning' | 'critical';
 
 // Alert types
-export type AlertType = 'critical' | 'warning' | 'info';
+export type AlertType = 'critical' | 'warning' | 'info' | 'high' | 'medium' | 'low';
 
 // Resource types
 export type ResourceType = 'ec2' | 'ebs' | 'eip' | 'rds' | 'nat' | 's3' | 'lambda' | 'vpc' | 'other';

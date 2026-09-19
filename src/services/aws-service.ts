@@ -14,8 +14,8 @@ const MOCK_RESOURCES: Resource[] = [
 
 const MOCK_ALERTS: Alert[] = [
     { id: 'alert-1', type: 'critical', title: 'Public S3 Bucket Detected', description: 'S3 bucket "prod-data-bucket" is publicly accessible', time: new Date(Date.now() - 3600000).toLocaleString(), timestamp: new Date(Date.now() - 3600000).toISOString() },
-    { id: 'alert-2', type: 'high', title: 'Security Group Too Permissive', description: 'Security group allows SSH access from 0.0.0.0/0', time: new Date(Date.now() - 7200000).toLocaleString(), timestamp: new Date(Date.now() - 7200000).toISOString() },
-    { id: 'alert-3', type: 'medium', title: 'Unencrypted EBS Volume', description: 'EBS volume "data-volume" is not encrypted', time: new Date(Date.now() - 86400000).toLocaleString(), timestamp: new Date(Date.now() - 86400000).toISOString() },
+    { id: 'alert-2', type: 'warning', title: 'Security Group Too Permissive', description: 'Security group allows SSH access from 0.0.0.0/0', time: new Date(Date.now() - 7200000).toLocaleString(), timestamp: new Date(Date.now() - 7200000).toISOString() },
+    { id: 'alert-3', type: 'info', title: 'Unencrypted EBS Volume', description: 'EBS volume "data-volume" is not encrypted', time: new Date(Date.now() - 86400000).toLocaleString(), timestamp: new Date(Date.now() - 86400000).toISOString() },
 ];
 
 const MOCK_COST_DATA: CostData[] = [

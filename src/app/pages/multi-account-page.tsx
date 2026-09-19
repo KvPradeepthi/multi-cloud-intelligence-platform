@@ -227,8 +227,8 @@ export function MultiAccountPage() {
             {/* Account List */}
             <div className="grid gap-4">
                 {accounts.map((account) => {
-                    const statusConfig = STATUS_CONFIG[account.status];
-                    const StatusIcon = statusConfig.icon;
+                    const statusConfig = STATUS_CONFIG[account.status] || STATUS_CONFIG.active;
+                    const StatusIcon = statusConfig.icon || CheckCircle2;
 
                     return (
                         <Card
