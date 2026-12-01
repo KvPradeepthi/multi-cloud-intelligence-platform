@@ -9,4 +9,10 @@ export * from './iam-service';
 export * from './rds-service';
 export * from './lambda-service';
 export * from './cloudtrail-service';
-export * from './security-hub-service';
+export {
+    type SecurityFinding as SecurityHubFinding,
+    getSecurityFindings,
+    getSecurityFindingsPaginated,
+    getComplianceStatus,
+    getSecurityFindingsBySeverity,
+} from './security-hub-service';

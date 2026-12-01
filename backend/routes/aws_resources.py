@@ -29,6 +29,7 @@ from datetime import datetime, timedelta
 
 import boto3
 from flask import Blueprint, request, jsonify, g
+from botocore.config import Config as BotoConfig
 from botocore.exceptions import ClientError, BotoCoreError
 
 from models import (
@@ -43,28 +44,35 @@ logger = logging.getLogger(__name__)
 # Create blueprint
 aws_bp = Blueprint('aws_resources', __name__, url_prefix='/api/v1/resources')
 
+AWS_BOTO_CONFIG = BotoConfig(
+    retries={'max_attempts': 3, 'mode': 'standard'},
+    connect_timeout=5,
+    read_timeout=15,
+)
+
+
+def _parse_pagination_args(default_page_size: int = 50, max_page_size: int = 100):
+    """Parse and validate page & page_size query parameters."""
+    try:
+        page = int(request.args.get('page', 1))
+        page_size = int(request.args.get('page_size', default_page_size))
+    except (TypeError, ValueError):
+        return None, None, (jsonify({'success': False, 'error': 'Invalid pagination parameters'}), 400)
+
+    if page < 1 or page_size < 1 or page_size > max_page_size:
+        return None, None, (jsonify({'success': False, 'error': f'page must be >= 1 and page_size must be 1..{max_page_size}'}), 400)
+    return page, page_size, None
+
 # ============================================================================
 # AWS CLIENT FACTORY
 # ============================================================================
 
 def get_aws_client(service: str, region: str = 'us-east-1') -> Optional[Any]:
     """
-    Get boto3 client for AWS service
-    
-    Args:
-        service: AWS service name (ec2, rds, lambda, s3, cloudtrail, securityhub)
-        region: AWS region
-    
-    Returns:
-        boto3 client or None if error
-    
-    Enterprise Pattern: Centralized client creation with error handling
+    Get boto3 client for AWS service with retry and timeout hardening.
     """
     try:
-        # In production, use Supabase to retrieve encrypted AWS credentials
-        # For now, use environment-based credentials (IAM role or .env)
-        client = boto3.client(service, region_name=region)
-        return client
+        return boto3.client(service, region_name=region, config=AWS_BOTO_CONFIG)
     except ClientError as e:
         logger.error(f"Failed to create AWS client for {service}: {str(e)}")
         return None
@@ -157,14 +165,9 @@ def list_ec2_instances():
         # Parse query parameters
         region_filter = request.args.get('region')
         state_filter = request.args.get('state', 'running')
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
-        
-        if page < 1 or page_size < 1 or page_size > 100:
-            return jsonify({
-                'success': False,
-                'error': 'Invalid pagination parameters'
-            }), 400
+        page, page_size, err_resp = _parse_pagination_args()
+        if err_resp:
+            return err_resp
         
         # Get all regions or specific region
         regions = [region_filter] if region_filter else [
@@ -277,8 +280,9 @@ def list_rds_instances():
     try:
         region_filter = request.args.get('region', 'us-east-1')
         engine_filter = request.args.get('engine')
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
+        page, page_size, err_resp = _parse_pagination_args()
+        if err_resp:
+            return err_resp
         
         rds_client = get_aws_client('rds', region_filter)
         if not rds_client:
@@ -370,8 +374,9 @@ def list_lambda_functions():
     """
     try:
         region = request.args.get('region', 'us-east-1')
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
+        page, page_size, err_resp = _parse_pagination_args()
+        if err_resp:
+            return err_resp
         
         lambda_client = get_aws_client('lambda', region)
         if not lambda_client:
@@ -485,8 +490,9 @@ def list_s3_buckets():
         PaginatedResponse with S3BucketDTO objects
     """
     try:
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
+        page, page_size, err_resp = _parse_pagination_args()
+        if err_resp:
+            return err_resp
         
         s3_client = get_aws_client('s3', 'us-east-1')  # S3 is global
         if not s3_client:

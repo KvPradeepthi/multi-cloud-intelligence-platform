@@ -16,7 +16,7 @@ export interface ReportData {
  */
 export async function generateDashboardPDF(
     elementId: string,
-    filename = 'consolesensei-report.pdf'
+    filename = 'mcip-report.pdf'
 ): Promise<void> {
     const element = document.getElementById(elementId);
 
@@ -45,7 +45,7 @@ export async function generateDashboardPDF(
     pdf.rect(0, 0, 210, 20, 'F');
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(16);
-    pdf.text('ConsoleSensei Cloud Report', 105, 13, { align: 'center' });
+    pdf.text('Multi-Cloud Intelligence Report', 105, 13, { align: 'center' });
 
     // Add timestamp
     pdf.setTextColor(100, 100, 100);
@@ -88,7 +88,7 @@ export async function generateSummaryReport(data: ReportData): Promise<void> {
     pdf.rect(0, 0, 210, 30, 'F');
     pdf.setTextColor(255, 255, 255);
     pdf.setFontSize(22);
-    pdf.text('ConsoleSensei Cloud', 105, 15, { align: 'center' });
+    pdf.text('Multi-Cloud Intelligence Platform', 105, 15, { align: 'center' });
     pdf.setFontSize(12);
     pdf.text(data.title, 105, 24, { align: 'center' });
 
@@ -164,7 +164,7 @@ export async function generateSummaryReport(data: ReportData): Promise<void> {
     // Footer
     pdf.setTextColor(100, 100, 100);
     pdf.setFontSize(9);
-    pdf.text('© ConsoleSensei Cloud - We never ask for your AWS password', 105, 285, { align: 'center' });
+    pdf.text('Multi-Cloud Intelligence Platform — Read-Only IAM Recommended', 105, 285, { align: 'center' });
 
     // Save
     pdf.save(`${data.title.toLowerCase().replace(/\s+/g, '-')}.pdf`);

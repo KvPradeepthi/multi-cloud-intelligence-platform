@@ -67,7 +67,7 @@ const getResourceDetails = (resource: Resource) => ({
     tags: [
         { key: 'Environment', value: 'Production' },
         { key: 'Owner', value: 'DevOps Team' },
-        { key: 'Project', value: 'ConsoleSensei' },
+        { key: 'Project', value: 'Multi-Cloud Intelligence' },
     ],
     metrics: {
         usage: resource.status === 'safe' ? 75 : resource.status === 'warning' ? 45 : 12,

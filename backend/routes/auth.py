@@ -32,39 +32,57 @@ logger = logging.getLogger(__name__)
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/v1/auth')
 
 # ============================================================================
-# USER DATABASE (Mock for now - replace with Supabase in production)
+# USER DATABASE (Demo users disabled in production unless explicitly enabled)
 # ============================================================================
 
-# In production, use Supabase for user storage
-MOCK_USERS = {
-    'admin@consolesensei.com': {
-        'id': 'user-001',
-        'email': 'admin@consolesensei.com',
-        'password_hash': bcrypt.hashpw(b'admin-password-123', bcrypt.gensalt()).decode(),
-        'full_name': 'Admin User',
-        'roles': ['admin'],
-        'is_active': True,
-        'created_at': datetime.utcnow(),
-    },
-    'editor@consolesensei.com': {
-        'id': 'user-002',
-        'email': 'editor@consolesensei.com',
-        'password_hash': bcrypt.hashpw(b'editor-password-123', bcrypt.gensalt()).decode(),
-        'full_name': 'Editor User',
-        'roles': ['editor'],
-        'is_active': True,
-        'created_at': datetime.utcnow(),
-    },
-    'viewer@consolesensei.com': {
-        'id': 'user-003',
-        'email': 'viewer@consolesensei.com',
-        'password_hash': bcrypt.hashpw(b'viewer-password-123', bcrypt.gensalt()).decode(),
-        'full_name': 'Viewer User',
-        'roles': ['viewer'],
-        'is_active': True,
-        'created_at': datetime.utcnow(),
-    },
-}
+def _demo_auth_enabled() -> bool:
+    env = os.environ.get('FLASK_ENV', 'development').lower()
+    flag = os.environ.get('ENABLE_DEMO_AUTH', '').lower()
+    if flag in ('true', '1', 'yes'):
+        return True
+    if flag in ('false', '0', 'no'):
+        return False
+    return env in ('development', 'testing')
+
+
+def _build_demo_users() -> Dict[str, Dict[str, Any]]:
+    if not _demo_auth_enabled():
+        return {}
+    admin_pw = os.environ.get('DEMO_ADMIN_PASSWORD', 'admin-password-123').encode()
+    editor_pw = os.environ.get('DEMO_EDITOR_PASSWORD', 'editor-password-123').encode()
+    viewer_pw = os.environ.get('DEMO_VIEWER_PASSWORD', 'viewer-password-123').encode()
+    return {
+        'admin@example.com': {
+            'id': 'user-001',
+            'email': 'admin@example.com',
+            'password_hash': bcrypt.hashpw(admin_pw, bcrypt.gensalt()).decode(),
+            'full_name': 'Admin User',
+            'roles': ['admin'],
+            'is_active': True,
+            'created_at': datetime.utcnow(),
+        },
+        'editor@example.com': {
+            'id': 'user-002',
+            'email': 'editor@example.com',
+            'password_hash': bcrypt.hashpw(editor_pw, bcrypt.gensalt()).decode(),
+            'full_name': 'Editor User',
+            'roles': ['editor'],
+            'is_active': True,
+            'created_at': datetime.utcnow(),
+        },
+        'viewer@example.com': {
+            'id': 'user-003',
+            'email': 'viewer@example.com',
+            'password_hash': bcrypt.hashpw(viewer_pw, bcrypt.gensalt()).decode(),
+            'full_name': 'Viewer User',
+            'roles': ['viewer'],
+            'is_active': True,
+            'created_at': datetime.utcnow(),
+        },
+    }
+
+
+MOCK_USERS = _build_demo_users()
 
 
 # ============================================================================
@@ -139,7 +157,8 @@ def login():
         # Get permissions for roles
         permissions = []
         for role in user['roles']:
-            role_perms = DEFAULT_ROLE_PERMISSIONS.get(role, [])
+            role_key = RoleType(role) if role in [r.value for r in RoleType] else role
+            role_perms = DEFAULT_ROLE_PERMISSIONS.get(role_key, [])
             permissions.extend(role_perms)
         
         # Remove duplicates

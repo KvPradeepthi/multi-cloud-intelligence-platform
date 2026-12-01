@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { fetchActivityLog, logActivity, type ActivityEvent } from '@/lib/api/activity';
+import { fetchActivityLog, logActivity } from '@/lib/api/activity';
 
 // Query keys
 export const activityKeys = {

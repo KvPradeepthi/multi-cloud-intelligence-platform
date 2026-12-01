@@ -14,12 +14,23 @@ from services.aws_service import (
     AWSServiceClient, EC2Instance, RDSInstance, S3Bucket,
     LambdaFunction, SecurityFinding, CloudTrailEvent
 )
-from middleware import require_auth, audit_log, rate_limit
+from middleware_v2 import require_auth, audit_log, rate_limit
 
 logger = logging.getLogger(__name__)
 
 # Create blueprint
 aws_bp = Blueprint("aws_resources", __name__, url_prefix="/api/aws")
+
+
+def _parse_max_results(default: int = 100, upper: int = 1000):
+    """Parse and validate max_results query parameter."""
+    try:
+        value = int(request.args.get("max_results", default))
+    except (TypeError, ValueError):
+        return None, (jsonify({"error": "Invalid max_results parameter"}), 400)
+    if value < 1 or value > upper:
+        return None, (jsonify({"error": f"max_results must be between 1 and {upper}"}), 400)
+    return value, None
 
 # ============================================================================
 # HELPER FUNCTIONS
@@ -80,7 +91,9 @@ def get_ec2_instances():
     """
     region = request.args.get("region", "us-east-1")
     state = request.args.get("state")
-    max_results = int(request.args.get("max_results", 100))
+    max_results, err_resp = _parse_max_results(100)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:
@@ -162,7 +175,9 @@ def get_rds_instances():
         List of RDS instances with full details
     """
     region = request.args.get("region", "us-east-1")
-    max_results = int(request.args.get("max_results", 100))
+    max_results, err_resp = _parse_max_results(100)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:
@@ -205,7 +220,9 @@ def get_s3_buckets():
         List of S3 buckets with security and encryption status
     """
     region = request.args.get("region", "us-east-1")
-    max_results = int(request.args.get("max_results", 100))
+    max_results, err_resp = _parse_max_results(100)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:
@@ -247,7 +264,9 @@ def get_lambda_functions():
         List of Lambda functions with runtime and memory info
     """
     region = request.args.get("region", "us-east-1")
-    max_results = int(request.args.get("max_results", 100))
+    max_results, err_resp = _parse_max_results(100)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:
@@ -292,7 +311,9 @@ def get_security_findings():
     """
     region = request.args.get("region", "us-east-1")
     severity = request.args.getlist("severity")
-    max_results = int(request.args.get("max_results", 100))
+    max_results, err_resp = _parse_max_results(100)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:
@@ -385,7 +406,9 @@ def get_cloudtrail_events():
     """
     region = request.args.get("region", "us-east-1")
     event_name = request.args.get("event_name")
-    max_results = int(request.args.get("max_results", 50))
+    max_results, err_resp = _parse_max_results(50)
+    if err_resp:
+        return err_resp
     
     client = get_aws_client(region)
     if not client:

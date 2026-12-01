@@ -14,7 +14,7 @@ from config import get_config
 from database import init_db, verify_connection, SessionLocal
 from services.llm_provider import get_llm_router
 from websocket_manager import get_connection_manager, get_event_broadcaster
-from middleware import setup_middleware
+from middleware_v2 import setup_middleware
 
 # ============================================================================
 # LOGGING SETUP
@@ -44,6 +44,12 @@ def create_app(config=None):
     # Get configuration
     if config is None:
         config = get_config()
+
+    if getattr(config, "ENV", "production") == "production" and not getattr(config, "TESTING", False):
+        if getattr(config, "SECRET_KEY", "") == "dev-secret-key-change-in-production":
+            raise RuntimeError("SECRET_KEY must be set to a secure random value in production")
+        if getattr(config, "JWT_SECRET_KEY", "") == "jwt-secret-key":
+            raise RuntimeError("JWT_SECRET_KEY must be set to a secure random value in production")
     
     # Create Flask app
     app = Flask(__name__)
@@ -131,9 +137,9 @@ def create_app(config=None):
         """Health check endpoint"""
         return jsonify({
             "status": "healthy",
-            "service": "Console Sensei Cloud Ops API",
+            "service": "Multi-Cloud Intelligence Platform API",
             "timestamp": datetime.utcnow().isoformat(),
-            "version": "2.0.0",
+            "version": "2.1.0",
         }), 200
     
     # API info
@@ -141,8 +147,8 @@ def create_app(config=None):
     def api_info():
         """API information endpoint"""
         return jsonify({
-            "name": "Console Sensei Cloud Ops API",
-            "version": "2.0.0",
+            "name": "Multi-Cloud Intelligence Platform API",
+            "version": "2.1.0",
             "environment": config.ENV,
             "features": {
                 "real_time_monitoring": config.FEATURE_REAL_TIME_MONITORING,
@@ -273,7 +279,7 @@ if __name__ == "__main__":
     app, socketio = create_app()
     
     # Run server
-    logger.info("Starting Console Sensei Cloud Ops API Server...")
+    logger.info("Starting Multi-Cloud Intelligence Platform API Server...")
     socketio.run(
         app,
         host="0.0.0.0",

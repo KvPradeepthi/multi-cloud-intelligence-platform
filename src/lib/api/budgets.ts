@@ -1,6 +1,4 @@
 import { supabase, isDemoMode } from '@/lib/supabase';
-import { handleApiError } from '@/lib/utils/error-handler';
-import { logger } from '@/lib/utils/logger';
 
 // Types
 export interface Budget {
@@ -117,6 +115,11 @@ export async function fetchBudgets(): Promise<Budget[]> {
 
     if (error) throw error;
     return data || [];
+}
+
+export async function getBudgets(): Promise<{ budgets: Budget[]; alerts: BudgetAlert[] }> {
+    const [budgets, alerts] = await Promise.all([fetchBudgets(), fetchBudgetAlerts()]);
+    return { budgets, alerts };
 }
 
 export async function fetchBudgetAlerts(): Promise<BudgetAlert[]> {

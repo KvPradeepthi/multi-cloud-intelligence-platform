@@ -18,7 +18,7 @@ class Config:
     # Database
     DATABASE_URL = os.getenv(
         "DATABASE_URL",
-        "postgresql://user:password@localhost:5432/console_sensei"
+        "postgresql://user:password@localhost:5432/multicloud_db"
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     SQLALCHEMY_ECHO = os.getenv("SQL_ECHO", "false").lower() == "true"
@@ -79,6 +79,12 @@ class Config:
         
         if not Config.DATABASE_URL:
             errors.append("DATABASE_URL not configured")
+
+        if Config.ENV == "production":
+            if Config.SECRET_KEY == "dev-secret-key-change-in-production":
+                errors.append("SECRET_KEY must be set to a secure random value in production")
+            if Config.JWT_SECRET_KEY == "jwt-secret-key":
+                errors.append("JWT_SECRET_KEY must be set to a secure random value in production")
         
         if not Config.AWS_ACCESS_KEY_ID:
             errors.append("AWS_ACCESS_KEY_ID not configured")

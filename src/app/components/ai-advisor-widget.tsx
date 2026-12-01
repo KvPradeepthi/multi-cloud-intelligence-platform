@@ -1,7 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { X, Loader2, Sparkles, ChevronDown } from 'lucide-react';
-// @ts-expect-error exists in runtime
-import { Bot, Send } from 'lucide-react';
+import { X, Loader2, Sparkles, ChevronDown, Bot, Send } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { cn } from '@/app/components/ui/utils';
 import { awsApiClient, getErrorMessage, AIQueryResponse } from '@/lib/api/aws-client';

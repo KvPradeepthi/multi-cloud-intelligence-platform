@@ -1,9 +1,7 @@
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Button } from '@/app/components/ui/button';
-import { Mail, Clock, Check, DollarSign, AlertTriangle, TrendingUp, Shield } from 'lucide-react';
-// @ts-expect-error Send exists in runtime
-import { Send } from 'lucide-react';
+import { Mail, Clock, Check, DollarSign, AlertTriangle, TrendingUp, Shield, Send } from 'lucide-react';
 
 const REPORT_SECTIONS = [
   { id: 'costs', label: 'Weekly Cost Summary', desc: 'Total spend, top services, vs last week', icon: DollarSign, enabled: true },
@@ -16,7 +14,7 @@ const FREQUENCIES = ['Weekly (Monday 9am)', 'Bi-weekly', 'Monthly', 'Daily'];
 const FORMATS = ['HTML (rich)', 'Plain Text', 'PDF Summary'];
 
 export function DigestSettingsPage() {
-  const [email, setEmail] = useState('mudassir@company.com');
+  const [email, setEmail] = useState('user@example.com');
   const [frequency, setFrequency] = useState(FREQUENCIES[0]);
   const [format, setFormat] = useState(FORMATS[0]);
   const [sections, setSections] = useState(REPORT_SECTIONS);

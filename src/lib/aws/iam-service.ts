@@ -6,9 +6,6 @@ import {
     ListRolesCommand,
     ListPoliciesCommand,
     GetAccountSummaryCommand,
-    type User,
-    type Role,
-    type Policy,
 } from '@aws-sdk/client-iam';
 import { createIAMClient } from './client';
 import { hasCredentials } from './credentials';
@@ -123,7 +120,7 @@ async function getAccountSummary(): Promise<Record<string, number>> {
  */
 function analyzeSecurityFindings(
     users: IAMUser[],
-    roles: IAMRole[],
+    _roles: IAMRole[],
     summary: Record<string, number>
 ): SecurityFinding[] {
     const findings: SecurityFinding[] = [];

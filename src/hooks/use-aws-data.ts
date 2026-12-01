@@ -19,7 +19,10 @@ export const awsKeys = {
 export function useResources() {
     return useQuery({
         queryKey: awsKeys.resources(),
-        queryFn: awsService.getResources,
+        queryFn: async () => {
+            const res = await awsService.getResources();
+            return res.items;
+        },
     });
 }
 
@@ -29,7 +32,10 @@ export function useResources() {
 export function useResourcesByType(type: string) {
     return useQuery({
         queryKey: awsKeys.resourcesByType(type),
-        queryFn: () => awsService.getResourcesByType(type),
+        queryFn: async () => {
+            const res = await awsService.getResourcesByType(type);
+            return res.items;
+        },
         enabled: !!type,
     });
 }
@@ -40,7 +46,10 @@ export function useResourcesByType(type: string) {
 export function useAlerts() {
     return useQuery({
         queryKey: awsKeys.alerts(),
-        queryFn: awsService.getAlerts,
+        queryFn: async () => {
+            const res = await awsService.getAlerts();
+            return res.items;
+        },
     });
 }
 
@@ -64,7 +73,10 @@ export function useDismissAlert() {
 export function useActivities(limit = 10) {
     return useQuery({
         queryKey: awsKeys.activities(limit),
-        queryFn: () => awsService.getActivities(limit),
+        queryFn: async () => {
+            const res = await awsService.getActivities('us-east-1', { limit });
+            return res.items;
+        },
     });
 }
 
@@ -84,7 +96,7 @@ export function useCostData(months = 6) {
 export function useCurrentMonthCost() {
     return useQuery({
         queryKey: awsKeys.currentCost(),
-        queryFn: awsService.getCurrentMonthCost,
+        queryFn: () => awsService.getCurrentMonthCost(),
     });
 }
 
@@ -94,7 +106,7 @@ export function useCurrentMonthCost() {
 export function useHygieneScore() {
     return useQuery({
         queryKey: awsKeys.hygieneScore(),
-        queryFn: awsService.getHygieneScore,
+        queryFn: () => awsService.getHygieneScore(),
     });
 }
 
@@ -105,7 +117,7 @@ export function useRunScan() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: awsService.runScan,
+        mutationFn: (region?: string) => awsService.runScan(region),
         onSuccess: () => {
             // Invalidate all AWS queries after scan
             queryClient.invalidateQueries({ queryKey: awsKeys.all });

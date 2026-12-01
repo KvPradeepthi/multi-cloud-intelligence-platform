@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    AWS Resource Dashboard - Quick Vercel Deployment Script
+    Multi-Cloud Intelligence Platform - Quick Vercel Deployment Script
 .DESCRIPTION
     Automated deployment script for Vercel with environment setup
 .EXAMPLE
@@ -16,7 +16,7 @@ param(
 
 Write-Host @"
 ================================================================================
-         🚀 AWS Resource Dashboard - Vercel Deployment Script
+         Multi-Cloud Intelligence Platform - Vercel Deployment Script
 ================================================================================
 
 This script will:

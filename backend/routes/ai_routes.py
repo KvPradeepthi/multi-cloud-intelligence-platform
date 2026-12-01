@@ -42,7 +42,7 @@ if not ANTHROPIC_API_KEY:
 # SYSTEM PROMPTS FOR CLAUDE
 # ============================================================================
 
-CLOUD_INFRASTRUCTURE_SYSTEM_PROMPT = """You are ConsoleSensei, an expert AWS/GCP cloud infrastructure advisor.
+CLOUD_INFRASTRUCTURE_SYSTEM_PROMPT = """You are the Multi-Cloud Intelligence Advisor, an expert AWS/GCP cloud infrastructure advisor.
 
 Your role:
 - Analyze cloud infrastructure across multiple AWS regions and GCP projects

@@ -101,7 +101,7 @@ export function SettingsPage() {
                 <CardHeader>
                     <CardTitle>Appearance</CardTitle>
                     <CardDescription>
-                        Customize how ConsoleSensei looks on your device
+                        Customize how Multi-Cloud Intelligence looks on your device
                     </CardDescription>
                 </CardHeader>
                 <CardContent>

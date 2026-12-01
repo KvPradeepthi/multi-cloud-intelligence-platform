@@ -19,8 +19,9 @@ import {
     ChevronRight,
     AlertCircle,
 } from 'lucide-react';
-import { getSecurityFindings, type SecurityFinding } from '@/lib/api/security';
+import { getSecurityFindings, runSecurityScan, type SecurityFinding } from '@/lib/api/security';
 import { logger } from '@/lib/utils/logger';
+import { notifications } from '@/lib/notifications';
 
 const COMPLIANCE_CHECKS = [
     { name: 'CIS AWS Foundations', passed: 42, total: 55, percentage: 76 },
@@ -129,14 +130,17 @@ export function SecurityAuditPage() {
     const [severityFilter, setSeverityFilter] = useState<string | null>(null);
     const [findings, setFindings] = useState<SecurityFinding[]>(DEMO_FINDINGS);
     const [loading, setLoading] = useState(true);
+    const [scanning, setScanning] = useState(false);
+    const [error, setError] = useState<string | null>(null);
 
     useEffect(() => {
         const loadFindings = async () => {
             try {
                 const data = await getSecurityFindings();
                 setFindings(data.findings || DEMO_FINDINGS);
-            } catch (error) {
-                logger.error(`Failed to load security findings: ${error}`);
+            } catch (err) {
+                logger.error(`Failed to load security findings: ${err}`);
+                setError('Unable to reach live security service. Displaying fallback findings.');
                 setFindings(DEMO_FINDINGS);
             } finally {
                 setLoading(false);
@@ -145,6 +149,39 @@ export function SecurityAuditPage() {
 
         loadFindings();
     }, []);
+
+    const handleRunScan = async () => {
+        setScanning(true);
+        setError(null);
+        try {
+            const data = await runSecurityScan();
+            setFindings(data.findings || DEMO_FINDINGS);
+            notifications.success('Security scan complete', `${data.findings?.length || 0} findings evaluated.`);
+        } catch (err) {
+            logger.error(`Security scan failed: ${err}`);
+            setError('Security scan could not complete against backend.');
+            notifications.error('Security scan failed', 'Using last known security posture.');
+        } finally {
+            setScanning(false);
+        }
+    };
+
+    const handleExportReport = () => {
+        const report = {
+            generatedAt: new Date().toISOString(),
+            securityScore,
+            findings,
+            complianceChecks: COMPLIANCE_CHECKS,
+        };
+        const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `security-audit-report-${new Date().toISOString().slice(0, 10)}.json`;
+        link.click();
+        URL.revokeObjectURL(url);
+        notifications.success('Report exported', 'Security audit JSON report downloaded.');
+    };
 
     const openFindings = findings.filter(f => f.status === 'open');
     const criticalCount = findings.filter(f => f.severity === 'critical' && f.status !== 'resolved').length;
@@ -169,16 +206,22 @@ export function SecurityAuditPage() {
                     </p>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline">
-                        <RefreshCw className="w-4 h-4 mr-2" />
-                        Run Scan
+                    <Button variant="outline" onClick={handleRunScan} disabled={scanning || loading}>
+                        <RefreshCw className={`w-4 h-4 mr-2 ${scanning ? 'animate-spin' : ''}`} />
+                        {scanning ? 'Scanning...' : 'Run Scan'}
                     </Button>
-                    <Button variant="outline">
+                    <Button variant="outline" onClick={handleExportReport}>
                         <Download className="w-4 h-4 mr-2" />
                         Export Report
                     </Button>
                 </div>
             </div>
+
+            {error && (
+                <div role="alert" className="p-3 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-sm">
+                    {error}
+                </div>
+            )}
 
             {/* Security Score */}
             <Card className={`${criticalCount > 0 ? 'border-red-500/30 bg-red-500/5' : 'border-green-500/30 bg-green-500/5'}`}>

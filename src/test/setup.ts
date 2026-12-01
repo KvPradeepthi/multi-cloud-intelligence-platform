@@ -22,19 +22,30 @@ Object.defineProperty(window, 'matchMedia', {
     })),
 });
 
-// Mock localStorage
+// Mock localStorage with working in-memory storage
+const localStorageStore = new Map<string, string>();
 const localStorageMock = {
-    getItem: vi.fn(),
-    setItem: vi.fn(),
-    removeItem: vi.fn(),
-    clear: vi.fn(),
+    getItem: vi.fn((key: string) => localStorageStore.get(key) ?? null),
+    setItem: vi.fn((key: string, value: string) => {
+        localStorageStore.set(key, String(value));
+    }),
+    removeItem: vi.fn((key: string) => {
+        localStorageStore.delete(key);
+    }),
+    clear: vi.fn(() => {
+        localStorageStore.clear();
+    }),
+    key: vi.fn((index: number) => Array.from(localStorageStore.keys())[index] ?? null),
+    get length() {
+        return localStorageStore.size;
+    },
 };
 Object.defineProperty(window, 'localStorage', {
     value: localStorageMock,
 });
 
 // Mock ResizeObserver
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
+globalThis.ResizeObserver = vi.fn().mockImplementation(() => ({
     observe: vi.fn(),
     unobserve: vi.fn(),
     disconnect: vi.fn(),

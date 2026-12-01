@@ -16,7 +16,7 @@
  */
 
 import { logger } from '@/lib/utils/logger';
-import { awsApiClient, S3Bucket as APIS3Bucket, PaginatedResponse, getErrorMessage } from '@/lib/api/aws-client';
+import { awsApiClient, getErrorMessage } from '@/lib/api/aws-client';
 
 /**
  * Frontend S3 Bucket interface - matches backend DTO

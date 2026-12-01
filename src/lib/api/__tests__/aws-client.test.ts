@@ -1,15 +1,33 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import axios from 'axios';
 import { AWSAPIClient } from '../aws-client';
 
-vi.mock('axios');
+vi.mock('axios', () => {
+  const mockAxiosInstance = {
+    interceptors: {
+      request: { use: vi.fn() },
+      response: { use: vi.fn() },
+    },
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    patch: vi.fn(),
+    delete: vi.fn(),
+    defaults: { headers: { common: {} } },
+  };
+  return {
+    default: {
+      create: vi.fn(() => mockAxiosInstance),
+      isAxiosError: vi.fn(() => false),
+    },
+  };
+});
 
 describe('AWSAPIClient', () => {
   let client: AWSAPIClient;
 
   beforeEach(() => {
-    client = new AWSAPIClient('http://localhost:5000');
     vi.clearAllMocks();
+    client = new AWSAPIClient('http://localhost:5000');
   });
 
   describe('Authentication', () => {

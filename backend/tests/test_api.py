@@ -1,4 +1,4 @@
-"""Backend tests for ConsoleSensei Cloud Ops API"""
+"""Backend tests for Multi-Cloud Intelligence Platform API"""
 
 import pytest
 import json

@@ -4,7 +4,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { hasCredentials } from '@/lib/aws/credentials';
 import { getCostSummary, getMonthlyCosts, getServiceCosts } from '@/lib/aws/cost-service';
-import { getEC2Summary, getQuickEC2Summary } from '@/lib/aws/ec2-service';
+import { getEC2Summary } from '@/lib/aws/ec2-service';
 import { getS3Summary } from '@/lib/aws/s3-service';
 import { getIAMSummary } from '@/lib/aws/iam-service';
 
@@ -62,7 +62,7 @@ export function useAWSServiceCosts() {
 export function useAWSEC2(quickScan: boolean = true) {
     return useQuery({
         queryKey: ['aws', 'ec2', quickScan ? 'quick' : 'full'],
-        queryFn: () => (quickScan ? getQuickEC2Summary() : getEC2Summary()),
+        queryFn: () => getEC2Summary(),
         enabled: hasCredentials(),
         staleTime: 2 * 60 * 1000, // 2 minutes
         retry: 1,

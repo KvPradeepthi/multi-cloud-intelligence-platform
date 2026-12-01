@@ -45,10 +45,13 @@ class SecurityConfig:
     JWT_REFRESH_EXPIRATION_DAYS = int(os.environ.get('JWT_REFRESH_EXPIRATION_DAYS', '7'))
     
     # Credential encryption
-    ENCRYPTION_KEY = os.environ.get('ENCRYPTION_KEY', '').encode()
-    if not ENCRYPTION_KEY:
-        # Generate for development - MUST be set in production
+    _env_encryption_key = os.environ.get('ENCRYPTION_KEY', '').encode()
+    if _env_encryption_key:
+        ENCRYPTION_KEY = _env_encryption_key
+    else:
+        # Ephemeral dev fallback; production requires explicit ENCRYPTION_KEY in init_app
         ENCRYPTION_KEY = Fernet.generate_key()
+        logger.warning("ENCRYPTION_KEY not set; using ephemeral key for development only")
     
     # Rate limiting
     RATE_LIMIT_ENABLED = os.environ.get('RATE_LIMIT_ENABLED', 'true').lower() == 'true'
@@ -56,7 +59,19 @@ class SecurityConfig:
     RATE_LIMIT_WINDOW_SECONDS = int(os.environ.get('RATE_LIMIT_WINDOW_SECONDS', '60'))
     
     # CORS configuration
-    ALLOWED_ORIGINS = os.environ.get('ALLOWED_ORIGINS', 'http://localhost:3000').split(',')
+    ALLOWED_ORIGINS = os.environ.get('ALLOWED_ORIGINS', 'http://localhost:5173,http://localhost:3000').split(',')
+
+    @classmethod
+    def init_app(cls, app) -> None:
+        """Bind security configuration to Flask app and validate production secrets."""
+        env = app.config.get('FLASK_ENV') or os.environ.get('FLASK_ENV', 'development')
+        if env == 'production' and not app.config.get('TESTING'):
+            if cls.JWT_SECRET_KEY == 'dev-secret-change-in-production' or len(cls.JWT_SECRET_KEY) < 32:
+                raise RuntimeError("JWT_SECRET_KEY must be set to a >=32-char secret in production")
+            if not os.environ.get('ENCRYPTION_KEY'):
+                raise RuntimeError("ENCRYPTION_KEY must be set in production")
+        app.config['JWT_SECRET_KEY'] = cls.JWT_SECRET_KEY
+        app.config['JWT_ALGORITHM'] = cls.JWT_ALGORITHM
 
 
 # ============================================================================
@@ -345,8 +360,8 @@ def require_permission(*required_permissions: str) -> Callable:
     def decorator(f: Callable) -> Callable:
         @wraps(f)
         def decorated_function(*args, **kwargs):
-            # Check if user is authenticated (g.user_id should be set)
-            if not hasattr(g, 'user_id'):
+            # Check if user is authenticated (g.user_id must be non-empty)
+            if not getattr(g, 'user_id', None):
                 return jsonify({
                     'success': False,
                     'error': 'Authentication required',
@@ -359,7 +374,7 @@ def require_permission(*required_permissions: str) -> Callable:
             if not has_permission:
                 # Log failed access attempt (security audit)
                 logger.warning(
-                    f"Permission denied for user {g.email}: "
+                    f"Permission denied for user {getattr(g, 'email', 'unknown')}: "
                     f"required={required_permissions}, has={user_permissions}"
                 )
                 return jsonify({
@@ -367,7 +382,7 @@ def require_permission(*required_permissions: str) -> Callable:
                     'error': f'Insufficient permissions. Required: {required_permissions}',
                 }), 403
             
-            logger.info(f"Permission check passed for user {g.email}: {required_permissions}")
+            logger.info(f"Permission check passed for user {getattr(g, 'email', 'unknown')}: {required_permissions}")
             
             return f(*args, **kwargs)
         
@@ -390,7 +405,7 @@ def require_role(*required_roles: str) -> Callable:
     def decorator(f: Callable) -> Callable:
         @wraps(f)
         def decorated_function(*args, **kwargs):
-            if not hasattr(g, 'roles'):
+            if not getattr(g, 'user_id', None) or not getattr(g, 'roles', None):
                 return jsonify({
                     'success': False,
                     'error': 'Authentication required',
@@ -401,7 +416,7 @@ def require_role(*required_roles: str) -> Callable:
             
             if not has_role:
                 logger.warning(
-                    f"Role check failed for user {g.email}: "
+                    f"Role check failed for user {getattr(g, 'email', 'unknown')}: "
                     f"required={required_roles}, has={user_roles}"
                 )
                 return jsonify({
@@ -435,22 +450,28 @@ def audit_log(action: str, resource_type: str) -> Callable:
             
             # Log the action
             try:
+                status_code = 200
+                if isinstance(response, tuple) and len(response) >= 2 and isinstance(response[1], int):
+                    status_code = response[1]
+                elif hasattr(response, 'status_code'):
+                    status_code = response.status_code
+
+                user_email = getattr(g, 'email', None) or getattr(g, 'user_id', None) or 'anonymous'
                 audit_entry = AuditLogDTO(
                     id=None,  # Will be generated by DB
-                    user_id=getattr(g, 'user_id', 'unknown'),
+                    user_id=getattr(g, 'user_id', None) or 'unknown',
                     action=action,
                     resource_type=resource_type,
                     resource_id=None,  # Can be extracted from response
                     changes={},  # Can be enriched by route handler
                     ip_address=request.remote_addr or 'unknown',
                     user_agent=request.headers.get('User-Agent', 'unknown'),
-                    status='success' if isinstance(response, tuple) and response[1] < 400 else 'failure',
+                    status='success' if status_code < 400 else 'failure',
                     error_message=None,
                     created_at=datetime.utcnow(),
                 )
                 
-                # TODO: Save to audit_logs table via Supabase
-                logger.info(f"Audit: {action} on {resource_type} by {g.email}")
+                logger.info(f"Audit: {action} on {resource_type} by {user_email} ({audit_entry.status})")
             except Exception as e:
                 logger.error(f"Audit logging failed: {str(e)}")
             

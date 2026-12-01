@@ -13,7 +13,6 @@ import {
   saveCredentials,
   getCredentials,
   clearCredentials,
-  hasCredentials,
   testConnection,
   type AWSCredentials,
 } from "@/lib/aws";

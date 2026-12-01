@@ -24,7 +24,7 @@ services:
       - /app/__pycache__
       - /app/.pytest_cache
     networks:
-      - console-sensei
+      - mcip-network
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "curl", "-f", "http://localhost:5000/health" ]
@@ -46,7 +46,7 @@ services:
     ports:
       - "5432:5432"
     networks:
-      - console-sensei
+      - mcip-network
     restart: unless-stopped
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USER:-tracker}" ]
@@ -63,7 +63,7 @@ services:
     volumes:
       - redis_data:/data
     networks:
-      - console-sensei
+      - mcip-network
     restart: unless-stopped
     healthcheck:
       test: [ "CMD", "redis-cli", "ping" ]
@@ -84,13 +84,13 @@ services:
     depends_on:
       - api
     networks:
-      - console-sensei
+      - mcip-network
     restart: unless-stopped
     profiles:
       - production
 
 networks:
-  console-sensei:
+  mcip-network:
     driver: bridge
 
 volumes:

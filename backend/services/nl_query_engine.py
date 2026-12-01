@@ -27,7 +27,7 @@ SUPPORTED_QUERY_TYPES = {
     "budget_status": "Check budget vs actual spend",
 }
 
-SYSTEM_PROMPT = """You are a cloud infrastructure query parser for ConsoleSensei, a multi-cloud monitoring platform.
+SYSTEM_PROMPT = """You are a cloud infrastructure query parser for Multi-Cloud Intelligence Platform, a multi-cloud monitoring platform.
 
 Your job: parse a natural language question and return a JSON object describing what query to execute.
 

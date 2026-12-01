@@ -15,7 +15,7 @@ export function NotFoundPage() {
                     <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary">
                         <Cloud className="w-6 h-6 text-primary-foreground" />
                     </div>
-                    <span className="text-xl font-semibold">ConsoleSensei</span>
+                    <span className="text-xl font-semibold">Multi-Cloud Ops</span>
                 </Link>
 
                 {/* 404 Graphic */}

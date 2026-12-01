@@ -15,8 +15,8 @@ interface OnboardingStep {
 const ONBOARDING_STEPS: OnboardingStep[] = [
     {
         id: 'welcome',
-        title: 'Welcome to ConsoleSensei! 👋',
-        description: 'Let\'s take a quick tour of your AWS monitoring dashboard. This will only take a minute.',
+        title: 'Welcome to Multi-Cloud Intelligence!',
+        description: 'Let\'s take a quick tour of your multi-cloud monitoring dashboard. This will only take a minute.',
         targetSelector: '[data-tour="dashboard-header"]',
         position: 'bottom',
     },
@@ -217,7 +217,9 @@ export function useOnboarding() {
     const [showOnboarding, setShowOnboarding] = useState(false);
 
     useEffect(() => {
-        const hasSeenOnboarding = localStorage.getItem('consolesensei_onboarding_complete');
+        const hasSeenOnboarding =
+            localStorage.getItem('mcip_onboarding_complete') ||
+            localStorage.getItem('consolesensei_onboarding_complete');
         if (!hasSeenOnboarding) {
             // Delay showing onboarding to let the page render
             const timer = setTimeout(() => setShowOnboarding(true), 1500);
@@ -226,11 +228,12 @@ export function useOnboarding() {
     }, []);
 
     const completeOnboarding = () => {
-        localStorage.setItem('consolesensei_onboarding_complete', 'true');
+        localStorage.setItem('mcip_onboarding_complete', 'true');
         setShowOnboarding(false);
     };
 
     const resetOnboarding = () => {
+        localStorage.removeItem('mcip_onboarding_complete');
         localStorage.removeItem('consolesensei_onboarding_complete');
         setShowOnboarding(true);
     };

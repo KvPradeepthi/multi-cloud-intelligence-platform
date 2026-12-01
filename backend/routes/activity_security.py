@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 
 import boto3
 from flask import Blueprint, request, jsonify, g
+from botocore.config import Config as BotoConfig
 from botocore.exceptions import ClientError
 
 from models import CloudTrailEventDTO, SecurityHubFindingDTO, PermissionType
@@ -24,11 +25,17 @@ logger = logging.getLogger(__name__)
 activity_bp = Blueprint('activity', __name__, url_prefix='/api/v1/activity')
 security_bp = Blueprint('security', __name__, url_prefix='/api/v1/security')
 
+AWS_BOTO_CONFIG = BotoConfig(
+    retries={'max_attempts': 3, 'mode': 'standard'},
+    connect_timeout=5,
+    read_timeout=15,
+)
+
 
 def get_aws_client(service: str, region: str = 'us-east-1'):
-    """Get boto3 AWS client"""
+    """Get boto3 AWS client with retry and timeout configuration."""
     try:
-        return boto3.client(service, region_name=region)
+        return boto3.client(service, region_name=region, config=AWS_BOTO_CONFIG)
     except Exception as e:
         logger.error(f"Failed to create {service} client: {str(e)}")
         return None
@@ -58,18 +65,22 @@ def get_cloudtrail_events():
         PaginatedResponse with CloudTrailEventDTO objects
     """
     try:
-        days = int(request.args.get('days', 7))
+        try:
+            days = int(request.args.get('days', 7))
+            page = int(request.args.get('page', 1))
+            page_size = int(request.args.get('page_size', 50))
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid numeric query parameter'}), 400
+
         event_source = request.args.get('event_source')
         username = request.args.get('username')
         event_name = request.args.get('event_name')
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
         
         # Validate input
-        if days < 1 or days > 90:
+        if days < 1 or days > 90 or page < 1 or page_size < 1 or page_size > 100:
             return jsonify({
                 'success': False,
-                'error': 'days parameter must be between 1 and 90'
+                'error': 'Invalid query bounds (days: 1-90, page >= 1, page_size: 1-100)'
             }), 400
         
         cloudtrail = get_aws_client('cloudtrail', 'us-east-1')
@@ -188,12 +199,19 @@ def get_security_findings():
         PaginatedResponse with SecurityHubFindingDTO objects
     """
     try:
+        try:
+            page = int(request.args.get('page', 1))
+            page_size = int(request.args.get('page_size', 50))
+        except (TypeError, ValueError):
+            return jsonify({'success': False, 'error': 'Invalid pagination parameters'}), 400
+
+        if page < 1 or page_size < 1 or page_size > 100:
+            return jsonify({'success': False, 'error': 'Invalid pagination bounds'}), 400
+
         severity = request.args.get('severity', 'HIGH')
         status = request.args.get('status', 'NEW')
         resource_type = request.args.get('resource_type')
         region = request.args.get('region', 'us-east-1')
-        page = int(request.args.get('page', 1))
-        page_size = int(request.args.get('page_size', 50))
         
         securityhub = get_aws_client('securityhub', region)
         if not securityhub:

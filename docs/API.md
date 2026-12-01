@@ -1,147 +1,67 @@
-# API Documentation
+# API Documentation — Multi-Cloud Intelligence Platform
 
-## Overview
+## Base URL
 
-This document describes the internal API endpoints and utilities used by ConsoleSensei Cloud.
+- **Local Development:** `http://localhost:5000`
+- **Authentication:** `Authorization: Bearer <access_token>`
 
-## API Modules
+---
 
-### Accounts API (`src/lib/api/accounts.ts`)
-Manages AWS account connections and configurations.
+## Health & Metadata
 
-**Key Functions:**
-- `connectAccount()` - Connect new AWS account
-- `disconnectAccount()` - Remove AWS account connection
-- `getAccounts()` - Fetch all connected accounts
-- `updateAccount()` - Update account settings
+- `GET /health` — Service health status and version
+- `GET /api/v1/info` — Available API v1 endpoint map
 
-### Costs API (`src/lib/api/costs.ts`)
-Handles cost analysis and forecasting.
+---
 
-**Key Functions:**
-- `getCostData()` - Get monthly cost breakdown
-- `getServiceCosts()` - Get costs by service
-- `getResourceCosts()` - Get costs by resource
-- `getCostRecommendations()` - Get cost optimization recommendations
+## Authentication (`/api/v1/auth`)
 
-### Security API (`src/lib/api/security.ts`)
-Manages security audits and compliance.
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/login` | Authenticate user and receive `access_token` + `refresh_token` |
+| `POST` | `/api/v1/auth/refresh` | Refresh an expired/expiring JWT token |
+| `POST` | `/api/v1/auth/register` | Register a new user (when enabled) |
 
-**Key Functions:**
-- `getSecurity()` - Get security audit results
-- `runAudit()` - Run security audit
-- `remediateIssue()` - Fix security issue
+---
 
-### Activity API (`src/lib/api/activity.ts`)
-Tracks user and resource activities.
+## Cloud Resources (`/api/v1/resources`)
 
-**Key Functions:**
-- `getActivities()` - Fetch activity log
-- `logActivity()` - Log new activity
+All resource routes require `@require_jwt` and `@require_permission("resource:read")`.
 
-### Budget API (`src/lib/api/budgets.ts`)
-Manages cost budgets and alerts.
+| Method | Endpoint | Query Parameters | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/resources/ec2` | `region`, `state`, `page`, `page_size` | Paginated EC2 inventory & cost estimates |
+| `GET` | `/api/v1/resources/rds` | `region`, `engine`, `page`, `page_size` | Paginated RDS database instances |
+| `GET` | `/api/v1/resources/lambda` | `region`, `page`, `page_size` | Paginated Lambda functions + CloudWatch stats |
+| `GET` | `/api/v1/resources/s3` | `page`, `page_size` | Paginated S3 buckets & security posture |
 
-**Key Functions:**
-- `getBudgets()` - Get all budgets
-- `createBudget()` - Create new budget
-- `updateBudget()` - Update budget settings
-- `deleteBudget()` - Remove budget
+---
 
-### Team API (`src/lib/api/team.ts`)
-Manages team members and permissions.
+## Activity & Security (`/api/v1/activity`, `/api/v1/security`)
 
-**Key Functions:**
-- `getTeamMembers()` - Fetch team members
-- `inviteTeamMember()` - Invite new member
-- `removeTeamMember()` - Remove member
-- `updateMemberRole()` - Change member role
+| Method | Endpoint | Permission | Description |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/activity/cloudtrail` | `audit:read` | CloudTrail lookup events (`days` 1–90, `event_source`, `username`, `event_name`) |
+| `GET` | `/api/v1/security/findings` | `security:read` | AWS Security Hub findings (`severity`, `status`, `resource_type`, `region`) |
 
-## Utility Functions
+---
 
-### Error Handler (`src/lib/utils/error-handler.ts`)
-Centralized error handling with retry logic.
+## AI Advisor (`/api/v1/ai`)
 
-**Key Exports:**
-- `handleApiError()` - Parse and standardize API errors
-- `handleAWSError()` - Handle AWS-specific errors
-- `getUserFriendlyMessage()` - Get user-friendly error messages
-- `retryWithExponentialBackoff()` - Retry failed requests
+| Method | Endpoint | Permission | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/v1/ai/query` | `ai:query` | Single-turn natural language infrastructure query (`{ question, context }`) |
+| `POST` | `/api/v1/ai/chat` | `ai:query` | Multi-turn conversation (`{ message, conversation_history, session_id }`) |
+| `GET` | `/api/v1/ai/usage` | `ai:query` | AI token & cost usage summary |
 
-### Logger (`src/lib/utils/logger.ts`)
-Application-wide logging utility.
+---
 
-**Usage:**
-```typescript
-import { logger } from '@/lib/utils';
+## Frontend Service Modules (`src/lib/api/`)
 
-logger.info('User login', { userId: '123' });
-logger.error('API call failed', error);
-logger.logApiCall('GET', '/api/costs');
-```
-
-### Validation (`src/lib/utils/validation.ts`)
-Input validation and sanitization.
-
-**Key Functions:**
-- `validateEmail()` - Validate email addresses
-- `validateAWSCredentials()` - Validate AWS keys
-- `sanitizeHtml()` - Escape HTML content
-- `RateLimiter` - Rate limiting utility
-
-### API Utilities (`src/lib/utils/api.ts`)
-Standardized API calls with error handling.
-
-**Usage:**
-```typescript
-import { apiGet, apiPost } from '@/lib/utils';
-
-const { data, error } = await apiGet<User>('/api/users/123');
-if (error) {
-    logger.error('Failed to fetch user', error);
-}
-```
-
-## Error Handling
-
-All API calls should handle errors consistently:
-
-```typescript
-try {
-    const response = await apiGet('/api/data');
-    if (response.error) {
-        const message = getUserFriendlyMessage(response.error);
-        showErrorNotification(message);
-        return;
-    }
-    
-    setData(response.data);
-} catch (err) {
-    const appError = handleApiError(err);
-    logger.error('Request failed', appError);
-}
-```
-
-## Rate Limiting
-
-Use the `RateLimiter` for client-side rate limiting:
-
-```typescript
-import { RateLimiter } from '@/lib/utils';
-
-const limiter = new RateLimiter(5, 60000); // 5 requests per minute
-
-if (!limiter.isAllowed('user-action')) {
-    showWarning('Too many requests. Please wait.');
-    return;
-}
-```
-
-## Best Practices
-
-1. **Always log API calls** for debugging
-2. **Use typed responses** with TypeScript
-3. **Handle errors gracefully** with user-friendly messages
-4. **Validate input** before sending to API
-5. **Use retry logic** for transient failures
-6. **Rate limit** client-side actions
+- `src/lib/api/accounts.ts`: `fetchAccounts`, `addAccount`, `deleteAccount`, `syncAccount`
+- `src/lib/api/costs.ts`: `fetchCostData`, `fetchCostTrends`
+- `src/lib/api/security.ts`: `fetchSecurityData`, `getSecurityFindings`, `updateFindingStatus`, `runSecurityScan`
+- `src/lib/api/activity.ts`: `fetchActivityLog`, `logActivity`
+- `src/lib/api/budgets.ts`: `fetchBudgets`, `getBudgets`, `fetchBudgetAlerts`, `createBudget`, `updateBudget`, `deleteBudget`, `acknowledgeAlert`
+- `src/lib/api/team.ts`: `fetchTeamData`, `inviteMember`, `removeMember`, `cancelInvitation`, `resendInvitation`
+- `src/lib/api/ai.ts`: `queryAIChat`, `getAIUsageStats`

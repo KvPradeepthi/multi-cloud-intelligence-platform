@@ -3,7 +3,6 @@
  * Main page wrapper for AWS Resource Dashboard
  */
 
-import React from 'react';
 import { AWSResourceDashboard } from '@/app/components/aws-resource-dashboard';
 
 export function AWSResourcesPage() {

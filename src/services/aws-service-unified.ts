@@ -1,6 +1,118 @@
 import type { Resource, Alert, Activity, CostData, ResourceStatus, AlertType } from '@/types';
 import { apiClient } from '@/lib/api-client';
+import { isDemoMode } from '@/lib/supabase';
 import { logger } from '@/lib/utils/logger';
+
+function unwrapApiResponse(res: unknown): unknown {
+    if (!res || typeof res !== 'object') {
+        throw new Error('Invalid API response: not an object');
+    }
+    const record = res as Record<string, unknown>;
+    if (record.success === false) {
+        throw new Error(String(record.message || record.error || 'API request failed'));
+    }
+    if ('data' in record && record.data && typeof record.data === 'object') {
+        return record.data;
+    }
+    return record;
+}
+
+const DEMO_RESOURCES: Resource[] = [
+    {
+        id: 'res-ec2-1',
+        name: 'EC2 Instances',
+        value: '12',
+        status: 'safe',
+        description: '12 running in us-east-1',
+        type: 'ec2',
+        region: 'us-east-1',
+    },
+    {
+        id: 'res-ebs-1',
+        name: 'EBS Volumes',
+        value: '8',
+        status: 'warning',
+        description: '2 unattached volumes detected',
+        type: 'ebs',
+        region: 'us-east-1',
+    },
+    {
+        id: 'res-rds-1',
+        name: 'RDS Databases',
+        value: '3',
+        status: 'safe',
+        description: 'All instances healthy',
+        type: 'rds',
+        region: 'us-east-1',
+    },
+    {
+        id: 'res-s3-1',
+        name: 'S3 Buckets',
+        value: '14',
+        status: 'warning',
+        description: '1 bucket missing encryption',
+        type: 's3',
+        region: 'us-east-1',
+    },
+];
+
+const DEMO_ALERTS: Alert[] = [
+    {
+        id: 'alert-1',
+        type: 'warning',
+        title: 'Unattached EBS Volumes',
+        description: '2 gp3 volumes have been detached for more than 7 days.',
+        time: '2 hours ago',
+        timestamp: new Date().toISOString(),
+    },
+    {
+        id: 'alert-2',
+        type: 'critical',
+        title: 'Public S3 Bucket ACL',
+        description: 'Bucket mcip-staging-logs allows public read listing.',
+        time: '1 day ago',
+        timestamp: new Date().toISOString(),
+    },
+];
+
+const DEMO_ACTIVITIES: Activity[] = [
+    {
+        id: 'act-1',
+        action: 'DescribeInstances',
+        resource: 'i-0a1b2c3d4e5f67890',
+        time: '10 mins ago',
+        user: 'system',
+        timestamp: new Date().toISOString(),
+        eventType: 'ec2:DescribeInstances',
+    },
+    {
+        id: 'act-2',
+        action: 'PutBucketEncryption',
+        resource: 'mcip-audit-archive',
+        time: '1 hour ago',
+        user: 'admin',
+        timestamp: new Date().toISOString(),
+        eventType: 's3:PutBucketEncryption',
+    },
+];
+
+const DEMO_COSTS: CostData[] = [
+    { month: 'Jan', cost: 420.5 },
+    { month: 'Feb', cost: 398.2 },
+    { month: 'Mar', cost: 445.0 },
+    { month: 'Apr', cost: 412.8 },
+    { month: 'May', cost: 468.4 },
+    { month: 'Jun', cost: 432.1 },
+];
+
+const DEMO_HYGIENE_SCORE: HygieneScore = {
+    overall: 84,
+    security: 86,
+    costEfficiency: 81,
+    bestPractices: 85,
+    criticalIssues: 1,
+    recommendations: ['Restrict public read access on mcip-staging-logs'],
+};
 
 /**
  * Retry logic with exponential backoff
@@ -66,7 +178,7 @@ function mapBackendResourceToFrontend(backendResource: Record<string, unknown>):
         value: String((backendResource.metadata as Record<string, unknown>)?.count || '1'),
         status: statusMap[String(backendResource.status)] || 'warning',
         description: String((backendResource.metadata as Record<string, unknown>)?.description || backendResource.status),
-        type: String(backendResource.resource_type),
+        type: String(backendResource.resource_type) as Resource['type'],
         region: String(backendResource.region),
     };
 }
@@ -141,6 +253,16 @@ export const awsService = {
      * Fetch all AWS resources from backend with pagination
      */
     async getResources(region: string = 'us-east-1', pagination?: PaginationParams): Promise<PaginatedResponse<Resource>> {
+        if (isDemoMode) {
+            return {
+                items: DEMO_RESOURCES,
+                total: DEMO_RESOURCES.length,
+                limit: pagination?.limit || 100,
+                offset: pagination?.offset || 0,
+                hasMore: false,
+            };
+        }
+
         try {
             logger.info(`Fetching AWS resources from region ${region}`);
 
@@ -154,7 +276,7 @@ export const awsService = {
                     },
                     timeout: 10000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['resources', 'total']);
@@ -178,6 +300,17 @@ export const awsService = {
      * Fetch resources by type from backend
      */
     async getResourcesByType(type: string, region: string = 'us-east-1', pagination?: PaginationParams): Promise<PaginatedResponse<Resource>> {
+        if (isDemoMode) {
+            const filtered = DEMO_RESOURCES.filter((r) => r.type === type);
+            return {
+                items: filtered,
+                total: filtered.length,
+                limit: pagination?.limit || 100,
+                offset: pagination?.offset || 0,
+                hasMore: false,
+            };
+        }
+
         try {
             logger.info(`Fetching ${type} resources from region ${region}`);
 
@@ -190,7 +323,7 @@ export const awsService = {
                     },
                     timeout: 10000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['resources', 'total']);
@@ -214,6 +347,16 @@ export const awsService = {
      * Fetch active alerts from backend
      */
     async getAlerts(pagination?: PaginationParams): Promise<PaginatedResponse<Alert>> {
+        if (isDemoMode) {
+            return {
+                items: DEMO_ALERTS,
+                total: DEMO_ALERTS.length,
+                limit: pagination?.limit || 50,
+                offset: pagination?.offset || 0,
+                hasMore: false,
+            };
+        }
+
         try {
             logger.info('Fetching alerts from backend');
 
@@ -226,7 +369,7 @@ export const awsService = {
                     },
                     timeout: 5000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['alerts', 'total']);
@@ -250,13 +393,18 @@ export const awsService = {
      * Dismiss an alert in backend
      */
     async dismissAlert(alertId: string): Promise<void> {
+        if (isDemoMode) {
+            return;
+        }
+
         try {
             logger.info(`Dismissing alert ${alertId}`);
 
             await retryWithExponentialBackoff(async () => {
-                await apiClient.post(`/api/v1/alerts/${alertId}/dismiss`, {}, {
+                const res = await apiClient.post(`/api/v1/alerts/${alertId}/dismiss`, {}, {
                     timeout: 5000,
                 });
+                return unwrapApiResponse(res);
             });
         } catch (error) {
             logger.error(`Failed to dismiss alert: ${error}`);
@@ -268,6 +416,18 @@ export const awsService = {
      * Fetch CloudTrail activities from backend
      */
     async getActivities(region: string = 'us-east-1', pagination?: PaginationParams): Promise<PaginatedResponse<Activity>> {
+        if (isDemoMode) {
+            const limit = pagination?.limit || 50;
+            const items = DEMO_ACTIVITIES.slice(0, limit);
+            return {
+                items,
+                total: items.length,
+                limit,
+                offset: pagination?.offset || 0,
+                hasMore: false,
+            };
+        }
+
         try {
             logger.info(`Fetching CloudTrail events from region ${region}`);
 
@@ -280,7 +440,7 @@ export const awsService = {
                     },
                     timeout: 10000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['events', 'total']);
@@ -304,6 +464,10 @@ export const awsService = {
      * Fetch cost data from backend
      */
     async getCostData(months: number = 6): Promise<CostData[]> {
+        if (isDemoMode) {
+            return DEMO_COSTS.slice(-months);
+        }
+
         try {
             logger.info(`Fetching cost data for last ${months} months`);
 
@@ -312,7 +476,7 @@ export const awsService = {
                     params: { months },
                     timeout: 10000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['cost_data']);
@@ -333,6 +497,10 @@ export const awsService = {
      * Get current month cost from backend
      */
     async getCurrentMonthCost(): Promise<number> {
+        if (isDemoMode) {
+            return DEMO_COSTS[DEMO_COSTS.length - 1]?.cost ?? 0;
+        }
+
         try {
             logger.info('Fetching current month cost');
 
@@ -340,7 +508,7 @@ export const awsService = {
                 const res = await apiClient.get('/api/v1/costs/current', {
                     timeout: 5000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['cost_usd']);
@@ -356,6 +524,10 @@ export const awsService = {
      * Get hygiene score from backend
      */
     async getHygieneScore(): Promise<HygieneScore> {
+        if (isDemoMode) {
+            return DEMO_HYGIENE_SCORE;
+        }
+
         try {
             logger.info('Fetching hygiene score');
 
@@ -363,7 +535,7 @@ export const awsService = {
                 const res = await apiClient.get('/api/v1/hygiene-score', {
                     timeout: 10000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['overall', 'security', 'cost_efficiency']);
@@ -387,6 +559,10 @@ export const awsService = {
      * Run a new AWS scan
      */
     async runScan(region: string = 'us-east-1'): Promise<{ success: boolean; resourcesScanned: number }> {
+        if (isDemoMode) {
+            return { success: true, resourcesScanned: DEMO_RESOURCES.length };
+        }
+
         try {
             logger.info(`Running AWS scan for region ${region}`);
 
@@ -394,7 +570,7 @@ export const awsService = {
                 const res = await apiClient.post('/api/v1/scan', { region }, {
                     timeout: 30000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['success', 'resources_scanned']);
@@ -417,6 +593,10 @@ export const awsService = {
         secretAccessKey: string,
         region: string
     ): Promise<{ success: boolean; accountId: string }> {
+        if (isDemoMode) {
+            return { success: true, accountId: '123456789012' };
+        }
+
         try {
             logger.info(`Connecting AWS account in region ${region}`);
 
@@ -428,7 +608,7 @@ export const awsService = {
                 }, {
                     timeout: 15000,
                 });
-                return res.data;
+                return unwrapApiResponse(res);
             });
 
             const validated = validateApiResponse(response, ['success', 'account_id']);
@@ -447,13 +627,18 @@ export const awsService = {
      * Disconnect AWS account
      */
     async disconnectAccount(): Promise<void> {
+        if (isDemoMode) {
+            return;
+        }
+
         try {
             logger.info('Disconnecting AWS account');
 
             await retryWithExponentialBackoff(async () => {
-                await apiClient.post('/api/v1/accounts/disconnect', {}, {
+                const res = await apiClient.post('/api/v1/accounts/disconnect', {}, {
                     timeout: 5000,
                 });
+                return unwrapApiResponse(res);
             });
         } catch (error) {
             logger.error(`Failed to disconnect AWS account: ${error}`);

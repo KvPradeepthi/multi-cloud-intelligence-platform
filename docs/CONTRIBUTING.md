@@ -3,8 +3,8 @@
 ## Getting Started
 
 1. **Fork the repository** on GitHub
-2. **Clone your fork**: `git clone https://github.com/your-username/ConsoleSensei-Cloud.git`
-3. **Install dependencies**: `npm install`
+2. **Clone your fork**: `git clone https://github.com/KvPradeepthi/multi-cloud-intelligence-platform.git`
+3. **Install dependencies**: `npm install --legacy-peer-deps`
 4. **Create a branch**: `git checkout -b feature/your-feature`
 
 ## Development Setup
@@ -306,4 +306,4 @@ Feedback should be constructive and collaborative.
 
 ---
 
-Thank you for contributing to ConsoleSensei Cloud! 🚀
+Thank you for contributing to the Multi-Cloud Infrastructure Intelligence Platform!

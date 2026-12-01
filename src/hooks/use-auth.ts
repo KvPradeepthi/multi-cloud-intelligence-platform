@@ -1,5 +1,5 @@
-import { useContext, useCallback, useEffect, useState } from 'react';
-import { AuthContext } from '../contexts/auth-context';
+import { useContext } from 'react';
+import { AuthContext } from '../app/contexts/auth-context';
 
 export interface UseAuthReturn {
   user: any;

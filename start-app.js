@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * ConsoleSensei Cloud - Complete Application Launcher
+ * Multi-Cloud Intelligence Platform - Complete Application Launcher
  * Starts both backend API and frontend dev server
  * Usage: node start-app.js
  */
@@ -13,7 +13,7 @@ const isWindows = os.platform() === 'win32';
 
 console.log(`
 ================================================================================
-  🚀 ConsoleSensei Cloud - AWS Resource Dashboard
+  🚀 Multi-Cloud Intelligence Platform - Development Launcher
 ================================================================================
 
 Starting integrated application...
@@ -56,7 +56,7 @@ setTimeout(() => {
   setTimeout(() => {
     console.log(`
 ================================================================================
-  ✅ ConsoleSensei Cloud is Ready!
+  ✅ Multi-Cloud Intelligence Platform is Ready!
 ================================================================================
 
   Backend API:    http://localhost:5000
@@ -64,8 +64,8 @@ setTimeout(() => {
   Dashboard:      http://localhost:5173/app/aws-resources
 
   📚 Documentation:
-     - Full Guide: INTEGRATION_COMPLETE.md
-     - Quick Start: AWS_DASHBOARD_README.md
+     - Overview: README.md
+     - Setup Guide: docs/SETUP.md
 
   💡 To use the dashboard:
      1. Open http://localhost:5173/app/aws-resources

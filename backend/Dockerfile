@@ -1,9 +1,9 @@
-# Multi-stage Dockerfile for AWS Resource Tracker Backend
+# Multi-stage Dockerfile for Multi-Cloud Intelligence Platform Backend
 
 # ============================================================================
 # Stage 1: Builder
 # ============================================================================
-FROM python:3.9-slim as builder
+FROM python:3.11-slim AS builder
 
 WORKDIR /build
 
@@ -15,13 +15,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy requirements
 COPY requirements.txt .
 
-# Create wheels for faster installation in final image
+# Install packages to user directory
 RUN pip install --user --no-cache-dir --no-warn-script-location -r requirements.txt
 
 # ============================================================================
 # Stage 2: Runtime
 # ============================================================================
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -47,8 +47,8 @@ RUN chown -R appuser:appuser /app
 USER appuser
 
 # Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost:5000/health || exit 1
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')" || exit 1
 
 # Expose port
 EXPOSE 5000

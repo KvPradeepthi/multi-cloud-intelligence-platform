@@ -17,7 +17,7 @@
  */
 
 import { logger } from '@/lib/utils/logger';
-import { awsApiClient, EC2Instance as APIEc2Instance, PaginatedResponse, getErrorMessage } from '@/lib/api/aws-client';
+import { awsApiClient, getErrorMessage } from '@/lib/api/aws-client';
 
 /**
  * Frontend EC2Instance interface - matches backend DTO

@@ -202,7 +202,7 @@ export const offlineQueue = new OfflineQueue();
  */
 export class BatchProcessor<T> {
     private queue: T[] = [];
-    private timer: NodeJS.Timeout | null = null;
+    private timer: ReturnType<typeof setTimeout> | null = null;
     private readonly maxBatchSize: number;
     private readonly batchDelay: number;
     private readonly processor: (items: T[]) => Promise<void>;

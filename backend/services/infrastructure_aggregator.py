@@ -55,8 +55,9 @@ class InfrastructureAggregator:
                 summary['lambda']['count'] += 1
             elif resource_type == 's3':
                 summary['s3']['count'] += 1
-                if hasattr(resource, 'metadata') and resource.metadata:
-                    summary['s3']['total_size_gb'] += resource.metadata.get('size_gb', 0)
+                meta = getattr(resource, 'resource_metadata', None)
+                if isinstance(meta, dict):
+                    summary['s3']['total_size_gb'] += meta.get('size_gb', 0)
             elif resource_type == 'ebs':
                 summary['ebs']['count'] += 1
                 if resource.status == 'available':

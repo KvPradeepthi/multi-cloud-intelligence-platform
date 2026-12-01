@@ -7,7 +7,7 @@
 // API CONSTANTS
 // ============================================================================
 
-export const API_BASE_URL = process.env.VITE_API_URL || 'http://localhost:5000';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 export const API_VERSION = 'v1';
 export const API_TIMEOUT_MS = 30000;
 export const API_MAX_RETRIES = 3;
@@ -246,7 +246,7 @@ export const CHART_ANIMATION_DURATION = 300;
 
 export const EXPORT_FORMATS = ['pdf', 'csv', 'json'] as const;
 
-export const EXPORT_FILENAME_TEMPLATE = 'console-sensei-{type}-{date}.{ext}';
+export const EXPORT_FILENAME_TEMPLATE = 'mcip-{type}-{date}.{ext}';
 
 // ============================================================================
 // ERROR MESSAGES

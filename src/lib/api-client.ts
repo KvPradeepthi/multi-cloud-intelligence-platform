@@ -3,7 +3,7 @@
  * Handles authentication, error handling, and request/response transformation
  */
 
-import axios, { AxiosInstance, AxiosError, AxiosResponse } from 'axios';
+import axios, { AxiosInstance, AxiosError } from 'axios';
 
 export interface ApiResponse<T = any> {
   success: boolean;

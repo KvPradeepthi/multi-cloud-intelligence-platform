@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, ArrowRight, Cloud, Key, Globe, Sparkles, X } from 'lucide-react';
-// @ts-expect-error Bot exists in runtime
-import { Bot, CircleDot } from 'lucide-react';
+import { CheckCircle2, ArrowRight, Cloud, Key, Globe, Sparkles, X, Bot, CircleDot } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { Card, CardContent } from '@/app/components/ui/card';
 import { cn } from '@/app/components/ui/utils';
@@ -13,7 +11,7 @@ interface OnboardingModalProps {
 const STEPS = [
   {
     id: 'welcome',
-    title: 'Welcome to ConsoleSensei Cloud',
+    title: 'Welcome to Multi-Cloud Intelligence Platform',
     subtitle: 'Your AI-powered multi-cloud intelligence platform',
     icon: Sparkles,
     color: 'text-primary',
@@ -46,7 +44,7 @@ const STEPS = [
   {
     id: 'done',
     title: "You're all set!",
-    subtitle: 'ConsoleSensei is ready to monitor your cloud',
+    subtitle: 'Multi-Cloud Intelligence Platform is ready to monitor your cloud',
     icon: CheckCircle2,
     color: 'text-green-500',
     bg: 'bg-green-500/10',

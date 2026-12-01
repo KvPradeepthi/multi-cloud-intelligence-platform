@@ -61,20 +61,49 @@ const ROLES: RoleDefinition[] = [
 ];
 
 const TEAM_MEMBERS = [
-  { id: 1, name: 'Mudassir Faaiz', email: 'mudassir@company.com', role: 'admin' as Role, avatar: 'MF', lastActive: 'Now' },
-  { id: 2, name: 'Sarah Chen', email: 'sarah@company.com', role: 'finance' as Role, avatar: 'SC', lastActive: '2h ago' },
-  { id: 3, name: 'Alex Kumar', email: 'alex@company.com', role: 'developer' as Role, avatar: 'AK', lastActive: '1d ago' },
-  { id: 4, name: 'Maria García', email: 'maria@company.com', role: 'viewer' as Role, avatar: 'MG', lastActive: '3d ago' },
+  { id: 1, name: 'Veera Pradeepthi Kamichetty', email: 'admin@example.com', role: 'admin' as Role, avatar: 'VP', lastActive: 'Now' },
+  { id: 2, name: 'Sarah Chen', email: 'sarah@example.com', role: 'finance' as Role, avatar: 'SC', lastActive: '2h ago' },
+  { id: 3, name: 'Alex Kumar', email: 'alex@example.com', role: 'developer' as Role, avatar: 'AK', lastActive: '1d ago' },
+  { id: 4, name: 'Maria García', email: 'maria@example.com', role: 'viewer' as Role, avatar: 'MG', lastActive: '3d ago' },
 ];
 
 export function RBACPage() {
   const [members, setMembers] = useState(TEAM_MEMBERS);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [currentRole, setCurrentRole] = useState<Role>('admin');
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<Role>('viewer');
 
   const updateRole = (id: number, role: Role) => {
     setMembers(prev => prev.map(m => m.id === id ? { ...m, role } : m));
     setEditingId(null);
+  };
+
+  const removeMember = (id: number) => {
+    setMembers(prev => prev.filter(m => m.id !== id));
+  };
+
+  const handleInvite = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = inviteEmail.trim();
+    if (!trimmed) return;
+    const displayName = trimmed.split('@')[0].replace(/[._-]/g, ' ');
+    const initials = displayName.slice(0, 2).toUpperCase() || 'TM';
+    setMembers(prev => [
+      ...prev,
+      {
+        id: Date.now(),
+        name: displayName,
+        email: trimmed,
+        role: inviteRole,
+        avatar: initials,
+        lastActive: 'Invited',
+      },
+    ]);
+    setInviteEmail('');
+    setInviteRole('viewer');
+    setInviteOpen(false);
   };
 
   return (
@@ -82,10 +111,48 @@ export function RBACPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold">Access Control</h1>
-          <p className="text-muted-foreground">Manage team roles and permissions across ConsoleSensei</p>
+          <p className="text-muted-foreground">Manage team roles and permissions across Multi-Cloud Intelligence Platform</p>
         </div>
-        <Button className="gap-2"><Users className="w-4 h-4" /> Invite Member</Button>
+        <Button className="gap-2" onClick={() => setInviteOpen(v => !v)}>
+          <Users className="w-4 h-4" /> Invite Member
+        </Button>
       </div>
+
+      {inviteOpen && (
+        <Card className="border-primary/30">
+          <CardContent className="pt-4">
+            <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+              <div className="flex-1">
+                <label className="text-xs font-medium block mb-1" htmlFor="invite-email">Member Email</label>
+                <input
+                  id="invite-email"
+                  type="email"
+                  required
+                  value={inviteEmail}
+                  onChange={e => setInviteEmail(e.target.value)}
+                  placeholder="teammate@example.com"
+                  className="w-full bg-muted rounded-lg px-3 py-2 text-sm border border-border outline-none focus:border-primary"
+                />
+              </div>
+              <div>
+                <label className="text-xs font-medium block mb-1" htmlFor="invite-role">Role</label>
+                <select
+                  id="invite-role"
+                  value={inviteRole}
+                  onChange={e => setInviteRole(e.target.value as Role)}
+                  className="bg-muted rounded-lg px-3 py-2 text-sm border border-border outline-none focus:border-primary"
+                >
+                  {ROLES.map(r => (
+                    <option key={r.id} value={r.id}>{r.label}</option>
+                  ))}
+                </select>
+              </div>
+              <Button type="submit">Send Invite</Button>
+              <Button type="button" variant="ghost" onClick={() => setInviteOpen(false)}>Cancel</Button>
+            </form>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Current role banner */}
       <Card className="border-primary/30 bg-primary/5">
@@ -194,7 +261,13 @@ export function RBACPage() {
                     <td className="px-4 py-3 text-xs text-muted-foreground">{member.lastActive}</td>
                     <td className="px-4 py-3">
                       {member.id !== 1 && (
-                        <button className="text-xs text-red-500 hover:underline">Remove</button>
+                        <button
+                          type="button"
+                          onClick={() => removeMember(member.id)}
+                          className="text-xs text-red-500 hover:underline"
+                        >
+                          Remove
+                        </button>
                       )}
                     </td>
                   </tr>

@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/app/components/ui/card';
 import { Badge } from '@/app/components/ui/badge';
 import { Button } from '@/app/components/ui/button';
-import { AlertTriangle, CheckCircle2, RefreshCw, Loader2, Shield } from 'lucide-react';
-// @ts-expect-error Tag exists in runtime
-import { Tag } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, RefreshCw, Loader2, Shield, Tag } from 'lucide-react';
 
 const RESOURCES = [
   { id: 'r1', name: 'prod-api-server-1', type: 'EC2', provider: 'AWS', region: 'us-east-1', tags: { env: 'prod', owner: 'platform-team', project: 'api' }, missing: [] },

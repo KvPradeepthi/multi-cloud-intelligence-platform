@@ -47,12 +47,12 @@ export function LoginPage() {
         <Link
           to="/"
           className="flex items-center justify-center gap-3 mb-8"
-          aria-label="Go to ConsoleSensei homepage"
+          aria-label="Go to Multi-Cloud Intelligence homepage"
         >
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary">
             <Cloud className="w-6 h-6 text-primary-foreground" />
           </div>
-          <span className="text-2xl font-semibold">ConsoleSensei</span>
+          <span className="text-2xl font-semibold">Multi-Cloud Ops</span>
         </Link>
 
         {/* Login Card */}
@@ -60,7 +60,7 @@ export function LoginPage() {
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">Welcome Back</CardTitle>
             <CardDescription>
-              Sign in to your ConsoleSensei account
+              Sign in to your Multi-Cloud Intelligence account
             </CardDescription>
           </CardHeader>
 
@@ -93,13 +93,14 @@ export function LoginPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link
-                    to="/forgot-password"
+                  <button
+                    type="button"
+                    onClick={() => setError('Password reset is managed by your workspace administrator or Supabase Auth.')}
                     className="text-sm text-primary hover:underline"
-                    aria-label="Forgot password"
+                    aria-label="Forgot password help"
                   >
                     Forgot password?
-                  </Link>
+                  </button>
                 </div>
                 <Input
                   id="password"

@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { queryAIChat, getAIUsageStats, type AIResponse, type AIUsageStats } from '@/lib/api/ai';
+import { queryAIChat, getAIUsageStats } from '@/lib/api/ai';
 import { logger } from '@/lib/utils/logger';
 
 /**

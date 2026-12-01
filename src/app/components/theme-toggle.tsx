@@ -9,7 +9,7 @@ import {
 } from '@/app/components/ui/dropdown-menu';
 import type { Theme } from '@/types';
 
-const THEME_STORAGE_KEY = 'consolesensei_theme';
+const THEME_STORAGE_KEY = 'mcip_theme';
 
 export function ThemeToggle() {
     const [theme, setTheme] = useState<Theme>('dark');

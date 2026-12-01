@@ -1,5 +1,5 @@
 // ============================================================================
-// ConsoleSensei Cloud - Type Definitions
+// Multi-Cloud Intelligence Platform - Type Definitions
 // ============================================================================
 
 // Resource status types

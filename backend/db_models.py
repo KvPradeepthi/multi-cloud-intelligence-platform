@@ -9,14 +9,16 @@ from typing import Optional, List
 from sqlalchemy import (
     Column, String, Integer, Float, Boolean, DateTime, Text, JSON,
     ForeignKey, Enum, Index, UniqueConstraint, CheckConstraint,
-    func, event
+    func, event, Uuid
 )
 from sqlalchemy.orm import relationship, validates
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.dialects.postgresql import JSONB
 import uuid
 import logging
 
 from database import Base
+
+JSON_TYPE = JSON().with_variant(JSONB(), "postgresql")
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +70,7 @@ class User(Base):
     """User account model"""
     __tablename__ = "users"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
     email = Column(String(255), unique=True, nullable=False, index=True)
     password_hash = Column(String(255), nullable=False)
     full_name = Column(String(255), nullable=False)
@@ -84,7 +86,6 @@ class User(Base):
     # Relationships
     cloud_accounts = relationship("CloudAccount", back_populates="user", cascade="all, delete-orphan")
     ai_conversations = relationship("AIConversation", back_populates="user", cascade="all, delete-orphan")
-    audit_logs = relationship("AuditLog", back_populates="user", cascade="all, delete-orphan")
     alerts = relationship("Alert", back_populates="user", cascade="all, delete-orphan")
     
     # Constraints
@@ -101,8 +102,8 @@ class Session(Base):
     """User session model for token management"""
     __tablename__ = "sessions"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     token = Column(String(500), unique=True, nullable=False, index=True)
     ip_address = Column(String(45), nullable=True)  # IPv4 or IPv6
     user_agent = Column(String(500), nullable=True)
@@ -128,8 +129,8 @@ class CloudAccount(Base):
     """Cloud account configuration"""
     __tablename__ = "cloud_accounts"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     
     # Account details
     account_name = Column(String(255), nullable=False)
@@ -168,19 +169,20 @@ class Resource(Base):
     """AWS resource tracking"""
     __tablename__ = "resources"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    cloud_account_id = Column(UUID(as_uuid=True), ForeignKey("cloud_accounts.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    cloud_account_id = Column(Uuid(as_uuid=True), ForeignKey("cloud_accounts.id", ondelete="CASCADE"), nullable=True)
+    account_id = Column(String(255), default="default", nullable=False, index=True)
     
     # Resource identification
     resource_id = Column(String(255), nullable=False)
     resource_type = Column(String(50), nullable=False)  # ec2, rds, s3, etc.
-    resource_name = Column(String(255), nullable=False)
+    name = Column("resource_name", String(255), default="", nullable=False)
     region = Column(String(50), nullable=False)
     
     # Resource details
     status = Column(String(50), nullable=False)
-    metadata = Column(JSONB, default={}, nullable=False)  # Flexible storage for resource-specific data
-    tags = Column(JSONB, default={}, nullable=False)
+    resource_metadata = Column("metadata", JSON_TYPE, default=dict, nullable=False)
+    tags = Column(JSON_TYPE, default=dict, nullable=False)
     
     # Cost tracking
     estimated_monthly_cost = Column(Float, default=0.0, nullable=False)
@@ -192,12 +194,15 @@ class Resource(Base):
     
     # Relationships
     cloud_account = relationship("CloudAccount", back_populates="resources")
-    anomalies = relationship("Anomaly", back_populates="resource", cascade="all, delete-orphan")
+
+    @property
+    def resource_name(self) -> str:
+        return self.name
     
     __table_args__ = (
-        UniqueConstraint("cloud_account_id", "resource_id", name="unique_resource_per_account"),
+        UniqueConstraint("account_id", "resource_id", name="unique_resource_per_account"),
         Index("idx_resource_type_status", "resource_type", "status"),
-        Index("idx_resource_account_type", "cloud_account_id", "resource_type"),
+        Index("idx_resource_account_type", "account_id", "resource_type"),
     )
 
 
@@ -209,14 +214,15 @@ class Anomaly(Base):
     """Detected anomalies in cloud resources"""
     __tablename__ = "anomalies"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    resource_id = Column(UUID(as_uuid=True), ForeignKey("resources.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id = Column(String(255), default="default", nullable=False, index=True)
+    resource_id = Column(String(255), nullable=True)
     
     # Anomaly details
     anomaly_type = Column(String(50), nullable=False)
     severity = Column(String(50), nullable=False)
-    title = Column(String(255), nullable=False)
-    description = Column(Text, nullable=False)
+    title = Column(String(255), default="", nullable=False)
+    description = Column(Text, default="", nullable=False)
     
     # Metrics
     baseline_value = Column(Float, nullable=True)
@@ -224,17 +230,15 @@ class Anomaly(Base):
     deviation_percent = Column(Float, nullable=True)
     
     # Status
-    status = Column(String(50), default="open", nullable=False)  # open, acknowledged, resolved
+    status = Column(String(50), default="OPEN", nullable=False)
     
     # Timestamps
     detected_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     resolved_at = Column(DateTime, nullable=True)
-    
-    # Relationships
-    resource = relationship("Resource", back_populates="anomalies")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     
     __table_args__ = (
-        Index("idx_anomaly_resource_status", "resource_id", "status"),
+        Index("idx_anomaly_account_status", "account_id", "status"),
         Index("idx_anomaly_detected_at", "detected_at"),
     )
 
@@ -243,8 +247,8 @@ class Alert(Base):
     """User alerts and notifications"""
     __tablename__ = "alerts"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     
     # Alert details
     title = Column(String(255), nullable=False)
@@ -253,7 +257,7 @@ class Alert(Base):
     alert_type = Column(String(50), nullable=False)  # cost, security, performance, etc.
     
     # Related resource
-    resource_id = Column(UUID(as_uuid=True), ForeignKey("resources.id", ondelete="SET NULL"), nullable=True)
+    resource_id = Column(Uuid(as_uuid=True), ForeignKey("resources.id", ondelete="SET NULL"), nullable=True)
     
     # Status
     is_read = Column(Boolean, default=False, nullable=False)
@@ -280,12 +284,13 @@ class CostSnapshot(Base):
     """Historical cost snapshots for trend analysis"""
     __tablename__ = "cost_snapshots"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    cloud_account_id = Column(UUID(as_uuid=True), ForeignKey("cloud_accounts.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    cloud_account_id = Column(Uuid(as_uuid=True), ForeignKey("cloud_accounts.id", ondelete="CASCADE"), nullable=True)
+    account_id = Column(String(255), default="default", nullable=False, index=True)
     
     # Cost data
-    service_name = Column(String(255), nullable=False)
-    cost_usd = Column(Float, nullable=False)
+    service = Column("service_name", String(255), nullable=False)
+    cost = Column("cost_usd", Float, nullable=False)
     resource_count = Column(Integer, default=0, nullable=False)
     
     # Trend
@@ -293,12 +298,13 @@ class CostSnapshot(Base):
     
     # Timestamp
     snapshot_date = Column(DateTime, default=datetime.utcnow, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     
     # Relationships
     cloud_account = relationship("CloudAccount", back_populates="cost_snapshots")
     
     __table_args__ = (
-        Index("idx_cost_snapshot_account_date", "cloud_account_id", "snapshot_date"),
+        Index("idx_cost_snapshot_account_date", "account_id", "snapshot_date"),
         Index("idx_cost_snapshot_service", "service_name"),
     )
 
@@ -311,8 +317,8 @@ class AIConversation(Base):
     """AI chat conversation history"""
     __tablename__ = "ai_conversations"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
     
     # Conversation details
     title = Column(String(255), nullable=False)
@@ -341,8 +347,8 @@ class AIMessage(Base):
     """Individual AI messages in conversations"""
     __tablename__ = "ai_messages"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    conversation_id = Column(UUID(as_uuid=True), ForeignKey("ai_conversations.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    conversation_id = Column(Uuid(as_uuid=True), ForeignKey("ai_conversations.id", ondelete="CASCADE"), nullable=False)
     
     # Message content
     role = Column(String(50), nullable=False)  # user, assistant, system
@@ -371,17 +377,18 @@ class AuditLog(Base):
     """Audit trail for all user actions"""
     __tablename__ = "audit_logs"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(String(255), nullable=True, index=True)
     
     # Action details
     action = Column(String(100), nullable=False)
-    resource_type = Column(String(100), nullable=False)
+    resource_type = Column(String(100), default="resource", nullable=False)
     resource_id = Column(String(255), nullable=True)
     
     # Change tracking
-    old_values = Column(JSONB, nullable=True)
-    new_values = Column(JSONB, nullable=True)
+    details = Column(JSON_TYPE, nullable=True)
+    old_values = Column(JSON_TYPE, nullable=True)
+    new_values = Column(JSON_TYPE, nullable=True)
     
     # Request context
     ip_address = Column(String(45), nullable=True)
@@ -391,11 +398,9 @@ class AuditLog(Base):
     success = Column(Boolean, default=True, nullable=False)
     error_message = Column(Text, nullable=True)
     
-    # Timestamp
+    # Timestamps
+    timestamp = Column(DateTime, default=datetime.utcnow, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    
-    # Relationships
-    user = relationship("User", back_populates="audit_logs")
     
     __table_args__ = (
         Index("idx_audit_log_user_action", "user_id", "action"),
@@ -412,8 +417,8 @@ class Recommendation(Base):
     """AI-generated optimization recommendations"""
     __tablename__ = "recommendations"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    resource_id = Column(UUID(as_uuid=True), ForeignKey("resources.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    resource_id = Column(Uuid(as_uuid=True), ForeignKey("resources.id", ondelete="CASCADE"), nullable=False)
     
     # Recommendation details
     title = Column(String(255), nullable=False)
@@ -445,25 +450,26 @@ class SecurityFinding(Base):
     """Security Hub findings storage"""
     __tablename__ = "security_findings"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    resource_id = Column(UUID(as_uuid=True), ForeignKey("resources.id", ondelete="CASCADE"), nullable=False)
+    id = Column(Uuid(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    account_id = Column(String(255), default="default", nullable=False, index=True)
+    resource_id = Column(String(255), nullable=True)
     
     # Finding details
-    finding_id = Column(String(255), unique=True, nullable=False)
-    title = Column(String(255), nullable=False)
+    finding_id = Column(String(255), unique=True, nullable=True, default=lambda: str(uuid.uuid4()))
+    title = Column(String(255), default="", nullable=False)
     severity = Column(String(50), nullable=False)
-    status = Column(String(50), nullable=False)
+    status = Column(String(50), default="OPEN", nullable=False)
     
     # Description
-    description = Column(Text, nullable=False)
+    description = Column(Text, default="", nullable=False)
     remediation = Column(Text, nullable=True)
     
     # Timestamps
-    first_observed_at = Column(DateTime, nullable=False)
-    last_observed_at = Column(DateTime, nullable=False)
+    first_observed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    last_observed_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
     
     __table_args__ = (
-        Index("idx_security_finding_resource_severity", "resource_id", "severity"),
+        Index("idx_security_finding_resource_severity", "account_id", "severity"),
         Index("idx_security_finding_status", "status"),
     )

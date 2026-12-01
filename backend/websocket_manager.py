@@ -1,16 +1,16 @@
 """
-Production-grade WebSocket real-time infrastructure
-Enables live monitoring, alerts, and activity streaming
-Implements connection pooling, message broadcasting, and error recovery
+Production-grade WebSocket real-time infrastructure.
+Enables live monitoring, alerts, and activity streaming with connection pooling
+and event broadcasting.
 """
 
-import asyncio
+import inspect
 import json
 import logging
-from typing import Dict, Set, Optional, Any, Callable
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
-from dataclasses import dataclass, asdict
 from enum import Enum
+from typing import Any, Callable, Dict, Optional, Set
 import uuid
 
 logger = logging.getLogger(__name__)
@@ -27,18 +27,20 @@ class MessageType(str, Enum):
     DISCONNECT = "disconnect"
     PING = "ping"
     PONG = "pong"
-    
+
     # Real-time updates
     RESOURCE_UPDATE = "resource_update"
     COST_UPDATE = "cost_update"
     ANOMALY_DETECTED = "anomaly_detected"
+    ANOMALY_ALERT = "anomaly_alert"
     ALERT = "alert"
     SECURITY_FINDING = "security_finding"
-    
+    SECURITY_ALERT = "security_alert"
+
     # Activity
     ACTIVITY_LOG = "activity_log"
     AI_MESSAGE = "ai_message"
-    
+
     # Errors
     ERROR = "error"
     UNAUTHORIZED = "unauthorized"
@@ -46,78 +48,114 @@ class MessageType(str, Enum):
 
 @dataclass
 class WebSocketMessage:
-    """Standardized WebSocket message"""
-    type: str
-    data: Dict[str, Any]
-    timestamp: datetime
-    message_id: str = None
-    
+    """Standardized WebSocket message supporting both `type` and `message_type`."""
+    data: Dict[str, Any] = field(default_factory=dict)
+    type: Optional[str] = None
+    message_type: Optional[Any] = None
+    user_id: Optional[str] = None
+    timestamp: datetime = field(default_factory=datetime.utcnow)
+    message_id: Optional[str] = None
+
     def __post_init__(self):
+        resolved = self.message_type if self.message_type is not None else self.type
+        if isinstance(resolved, Enum):
+            resolved_str = resolved.value
+        else:
+            resolved_str = str(resolved) if resolved is not None else MessageType.RESOURCE_UPDATE.value
+
+        self.type = resolved_str
+        if self.message_type is None:
+            try:
+                self.message_type = MessageType(resolved_str)
+            except ValueError:
+                self.message_type = resolved_str
+
         if not self.message_id:
             self.message_id = str(uuid.uuid4())
-    
+
     def to_json(self) -> str:
-        """Convert to JSON for transmission"""
-        return json.dumps({
-            "type": self.type,
+        """Convert to JSON for transmission."""
+        msg_type = self.message_type.value if isinstance(self.message_type, Enum) else str(self.type)
+        payload = {
+            "type": msg_type,
+            "message_type": msg_type,
             "data": self.data,
             "timestamp": self.timestamp.isoformat(),
             "message_id": self.message_id,
-        })
-    
+        }
+        if self.user_id is not None:
+            payload["user_id"] = self.user_id
+        return json.dumps(
+            payload,
+            default=lambda obj: obj.isoformat() if isinstance(obj, datetime) else str(obj),
+        )
+
     @classmethod
     def from_json(cls, json_str: str) -> "WebSocketMessage":
-        """Create from JSON"""
+        """Create from JSON."""
         data = json.loads(json_str)
+        raw_type = data.get("message_type") or data.get("type")
+        try:
+            enum_type: Any = MessageType(raw_type)
+        except (ValueError, TypeError):
+            enum_type = raw_type
+        ts_raw = data.get("timestamp")
+        timestamp = datetime.fromisoformat(ts_raw) if ts_raw else datetime.utcnow()
         return cls(
-            type=data["type"],
-            data=data["data"],
-            timestamp=datetime.fromisoformat(data["timestamp"]),
+            type=str(raw_type) if raw_type else None,
+            message_type=enum_type,
+            data=data.get("data", {}),
+            user_id=data.get("user_id"),
+            timestamp=timestamp,
             message_id=data.get("message_id"),
         )
 
 
 @dataclass
 class ResourceUpdate:
-    """Real-time resource update"""
+    """Real-time resource update."""
     resource_id: str
     resource_type: str
     status: str
-    metrics: Dict[str, Any]
-    timestamp: datetime
+    region: str = "us-east-1"
+    metrics: Dict[str, Any] = field(default_factory=dict)
+    timestamp: datetime = field(default_factory=datetime.utcnow)
 
 
 @dataclass
 class CostUpdate:
-    """Real-time cost update"""
+    """Real-time cost update."""
     account_id: str
-    service: str
-    cost_usd: float
-    trend_percent: float
-    timestamp: datetime
+    service: str = "Total"
+    cost_usd: float = 0.0
+    trend_percent: float = 0.0
+    current_cost: float = 0.0
+    previous_cost: float = 0.0
+    trend: str = "stable"
+    timestamp: datetime = field(default_factory=datetime.utcnow)
 
 
 @dataclass
 class AnomalyAlert:
-    """Anomaly detection alert"""
+    """Anomaly detection alert."""
     anomaly_id: str
-    resource_id: str
     anomaly_type: str
     severity: str
-    title: str
     description: str
-    timestamp: datetime
+    resource_id: str = ""
+    title: str = ""
+    timestamp: datetime = field(default_factory=datetime.utcnow)
 
 
 @dataclass
 class SecurityAlert:
-    """Security finding alert"""
+    """Security finding alert."""
     finding_id: str
-    resource_id: str
-    title: str
     severity: str
+    title: str
     description: str
-    timestamp: datetime
+    resource_id: str = ""
+    timestamp: datetime = field(default_factory=datetime.utcnow)
 
 
 # ============================================================================
@@ -126,156 +164,114 @@ class SecurityAlert:
 
 class ConnectionManager:
     """
-    Manages WebSocket connections with:
-    - Connection pooling
-    - User-based routing
-    - Broadcast capabilities
-    - Automatic cleanup
+    Manages WebSocket connections with connection pooling,
+    user-based routing, broadcast capabilities, and cleanup.
     """
 
     def __init__(self):
-        """Initialize connection manager"""
-        # Map of user_id -> set of active connections
         self.active_connections: Dict[str, Set[Any]] = {}
-        # Map of connection_id -> user_id
         self.connection_user_map: Dict[str, str] = {}
-        # Message handlers
         self.handlers: Dict[str, Callable] = {}
 
-    async def connect(self, user_id: str, websocket: Any) -> str:
-        """
-        Register new connection
-
-        Args:
-            user_id: User ID
-            websocket: WebSocket connection
-
-        Returns:
-            Connection ID
-        """
+    def connect(self, user_id: str, websocket: Any) -> str:
+        """Register new connection."""
         connection_id = str(uuid.uuid4())
-        
         if user_id not in self.active_connections:
             self.active_connections[user_id] = set()
-        
         self.active_connections[user_id].add(websocket)
         self.connection_user_map[connection_id] = user_id
-        
         logger.info(f"User {user_id} connected. Total connections: {len(self.active_connections[user_id])}")
         return connection_id
 
-    async def disconnect(self, user_id: str, websocket: Any) -> None:
-        """
-        Unregister connection
-
-        Args:
-            user_id: User ID
-            websocket: WebSocket connection
-        """
+    def disconnect(self, user_id: str, websocket: Any) -> None:
+        """Unregister connection."""
         if user_id in self.active_connections:
             self.active_connections[user_id].discard(websocket)
-            
             if not self.active_connections[user_id]:
                 del self.active_connections[user_id]
-        
-        # Remove from connection map
+
         connection_id = next(
             (cid for cid, uid in self.connection_user_map.items() if uid == user_id),
-            None
+            None,
         )
         if connection_id:
             del self.connection_user_map[connection_id]
-        
         logger.info(f"User {user_id} disconnected")
 
-    async def send_personal(self, user_id: str, message: WebSocketMessage) -> None:
-        """
-        Send message to specific user
+    async def _deliver(self, websocket: Any, payload: str) -> None:
+        if hasattr(websocket, "send_text"):
+            result = websocket.send_text(payload)
+            if inspect.isawaitable(result):
+                await result
+        elif hasattr(websocket, "send"):
+            result = websocket.send(payload)
+            if inspect.isawaitable(result):
+                await result
 
-        Args:
-            user_id: User ID
-            message: Message to send
-        """
+    async def send_personal(self, user_id: str, message: WebSocketMessage) -> None:
+        """Send message to specific user."""
         if user_id not in self.active_connections:
             logger.warning(f"User {user_id} has no active connections")
             return
-        
+
+        payload = message.to_json()
         disconnected = set()
-        for websocket in self.active_connections[user_id]:
+        for websocket in list(self.active_connections[user_id]):
             try:
-                await websocket.send_text(message.to_json())
+                await self._deliver(websocket, payload)
             except Exception as e:
                 logger.error(f"Error sending message to user {user_id}: {str(e)}")
                 disconnected.add(websocket)
-        
-        # Clean up disconnected connections
+
         for ws in disconnected:
-            await self.disconnect(user_id, ws)
+            self.disconnect(user_id, ws)
 
     async def broadcast(self, message: WebSocketMessage, exclude_user: Optional[str] = None) -> None:
-        """
-        Broadcast message to all connected users
-
-        Args:
-            message: Message to broadcast
-            exclude_user: User ID to exclude from broadcast
-        """
-        disconnected_users = []
-        
-        for user_id, connections in self.active_connections.items():
+        """Broadcast message to all connected users."""
+        payload = message.to_json()
+        for user_id, connections in list(self.active_connections.items()):
             if exclude_user and user_id == exclude_user:
                 continue
-            
+
             disconnected_conns = set()
-            for websocket in connections:
+            for websocket in list(connections):
                 try:
-                    await websocket.send_text(message.to_json())
+                    await self._deliver(websocket, payload)
                 except Exception as e:
                     logger.error(f"Error broadcasting to user {user_id}: {str(e)}")
                     disconnected_conns.add(websocket)
-            
-            # Clean up disconnected connections
+
             for ws in disconnected_conns:
-                await self.disconnect(user_id, ws)
+                self.disconnect(user_id, ws)
 
     async def broadcast_to_group(
         self,
-        user_ids: Set[str],
+        user_ids: Any,
         message: WebSocketMessage,
     ) -> None:
-        """
-        Broadcast message to specific group of users
+        """Broadcast message to specific group of users (or a room string)."""
+        if isinstance(user_ids, str):
+            target_ids = [uid for uid in self.active_connections if uid in user_ids]
+            for user_id in target_ids:
+                await self.send_personal(user_id, message)
+            return
 
-        Args:
-            user_ids: Set of user IDs
-            message: Message to broadcast
-        """
         for user_id in user_ids:
             await self.send_personal(user_id, message)
 
     def register_handler(self, message_type: str, handler: Callable) -> None:
-        """
-        Register message handler
-
-        Args:
-            message_type: Message type to handle
-            handler: Async handler function
-        """
+        """Register message handler."""
         self.handlers[message_type] = handler
         logger.info(f"Registered handler for message type: {message_type}")
 
     async def handle_message(self, user_id: str, message: WebSocketMessage) -> None:
-        """
-        Route message to appropriate handler
-
-        Args:
-            user_id: User ID
-            message: Message to handle
-        """
-        handler = self.handlers.get(message.type)
+        """Route message to appropriate handler."""
+        handler = self.handlers.get(message.type or "")
         if handler:
             try:
-                await handler(user_id, message)
+                result = handler(user_id, message)
+                if inspect.isawaitable(result):
+                    await result
             except Exception as e:
                 logger.error(f"Error handling message {message.type}: {str(e)}")
                 error_msg = WebSocketMessage(
@@ -288,13 +284,13 @@ class ConnectionManager:
             logger.warning(f"No handler for message type: {message.type}")
 
     def get_connection_count(self, user_id: Optional[str] = None) -> int:
-        """Get connection count"""
+        """Get connection count."""
         if user_id:
             return len(self.active_connections.get(user_id, set()))
         return sum(len(conns) for conns in self.active_connections.values())
 
     def get_active_users(self) -> Set[str]:
-        """Get set of active user IDs"""
+        """Get set of active user IDs."""
         return set(self.active_connections.keys())
 
 
@@ -303,17 +299,9 @@ class ConnectionManager:
 # ============================================================================
 
 class EventBroadcaster:
-    """
-    Broadcasts real-time events to connected clients
-    """
+    """Broadcasts real-time events to connected clients."""
 
     def __init__(self, connection_manager: ConnectionManager):
-        """
-        Initialize broadcaster
-
-        Args:
-            connection_manager: Connection manager instance
-        """
         self.manager = connection_manager
 
     async def broadcast_resource_update(
@@ -321,25 +309,29 @@ class EventBroadcaster:
         resource_id: str,
         resource_type: str,
         status: str,
-        metrics: Dict[str, Any],
+        metrics: Optional[Dict[str, Any]] = None,
         user_ids: Optional[Set[str]] = None,
+        user_id: Optional[str] = None,
+        region: str = "us-east-1",
     ) -> None:
-        """Broadcast resource update"""
+        """Broadcast resource update."""
         update = ResourceUpdate(
             resource_id=resource_id,
             resource_type=resource_type,
             status=status,
-            metrics=metrics,
+            region=region,
+            metrics=metrics or {},
             timestamp=datetime.utcnow(),
         )
-        
         message = WebSocketMessage(
             type=MessageType.RESOURCE_UPDATE.value,
             data=asdict(update),
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
-        if user_ids:
+        if user_id:
+            await self.manager.send_personal(user_id, message)
+        elif user_ids:
             await self.manager.broadcast_to_group(user_ids, message)
         else:
             await self.manager.broadcast(message)
@@ -347,27 +339,35 @@ class EventBroadcaster:
     async def broadcast_cost_update(
         self,
         account_id: str,
-        service: str,
-        cost_usd: float,
-        trend_percent: float,
+        service: str = "Total",
+        cost_usd: float = 0.0,
+        trend_percent: float = 0.0,
         user_ids: Optional[Set[str]] = None,
+        user_id: Optional[str] = None,
+        current_cost: float = 0.0,
+        previous_cost: float = 0.0,
+        trend: str = "stable",
     ) -> None:
-        """Broadcast cost update"""
+        """Broadcast cost update."""
         update = CostUpdate(
             account_id=account_id,
             service=service,
-            cost_usd=cost_usd,
+            cost_usd=cost_usd or current_cost,
             trend_percent=trend_percent,
+            current_cost=current_cost or cost_usd,
+            previous_cost=previous_cost,
+            trend=trend,
             timestamp=datetime.utcnow(),
         )
-        
         message = WebSocketMessage(
             type=MessageType.COST_UPDATE.value,
             data=asdict(update),
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
-        if user_ids:
+        if user_id:
+            await self.manager.send_personal(user_id, message)
+        elif user_ids:
             await self.manager.broadcast_to_group(user_ids, message)
         else:
             await self.manager.broadcast(message)
@@ -375,31 +375,33 @@ class EventBroadcaster:
     async def broadcast_anomaly_alert(
         self,
         anomaly_id: str,
-        resource_id: str,
         anomaly_type: str,
         severity: str,
-        title: str,
         description: str,
+        resource_id: str = "",
+        title: str = "",
         user_ids: Optional[Set[str]] = None,
+        user_id: Optional[str] = None,
     ) -> None:
-        """Broadcast anomaly detection alert"""
+        """Broadcast anomaly detection alert."""
         alert = AnomalyAlert(
             anomaly_id=anomaly_id,
             resource_id=resource_id,
             anomaly_type=anomaly_type,
             severity=severity,
-            title=title,
+            title=title or anomaly_type,
             description=description,
             timestamp=datetime.utcnow(),
         )
-        
         message = WebSocketMessage(
-            type=MessageType.ANOMALY_DETECTED.value,
+            type=MessageType.ANOMALY_ALERT.value,
             data=asdict(alert),
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
-        if user_ids:
+        if user_id:
+            await self.manager.send_personal(user_id, message)
+        elif user_ids:
             await self.manager.broadcast_to_group(user_ids, message)
         else:
             await self.manager.broadcast(message)
@@ -407,13 +409,14 @@ class EventBroadcaster:
     async def broadcast_security_alert(
         self,
         finding_id: str,
-        resource_id: str,
-        title: str,
         severity: str,
+        title: str,
         description: str,
+        resource_id: str = "",
         user_ids: Optional[Set[str]] = None,
+        user_id: Optional[str] = None,
     ) -> None:
-        """Broadcast security finding alert"""
+        """Broadcast security finding alert."""
         alert = SecurityAlert(
             finding_id=finding_id,
             resource_id=resource_id,
@@ -422,14 +425,15 @@ class EventBroadcaster:
             description=description,
             timestamp=datetime.utcnow(),
         )
-        
         message = WebSocketMessage(
-            type=MessageType.SECURITY_FINDING.value,
+            type=MessageType.SECURITY_ALERT.value,
             data=asdict(alert),
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
-        if user_ids:
+        if user_id:
+            await self.manager.send_personal(user_id, message)
+        elif user_ids:
             await self.manager.broadcast_to_group(user_ids, message)
         else:
             await self.manager.broadcast(message)
@@ -442,7 +446,7 @@ class EventBroadcaster:
         resource_id: str,
         details: Dict[str, Any],
     ) -> None:
-        """Send activity log entry"""
+        """Send activity log entry."""
         message = WebSocketMessage(
             type=MessageType.ACTIVITY_LOG.value,
             data={
@@ -451,9 +455,9 @@ class EventBroadcaster:
                 "resource_id": resource_id,
                 "details": details,
             },
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
         await self.manager.send_personal(user_id, message)
 
     async def send_ai_message(
@@ -465,7 +469,7 @@ class EventBroadcaster:
         tokens_used: int = 0,
         cost_usd: float = 0.0,
     ) -> None:
-        """Send AI message update"""
+        """Send AI message update."""
         message = WebSocketMessage(
             type=MessageType.AI_MESSAGE.value,
             data={
@@ -475,9 +479,9 @@ class EventBroadcaster:
                 "tokens_used": tokens_used,
                 "cost_usd": cost_usd,
             },
+            user_id=user_id,
             timestamp=datetime.utcnow(),
         )
-        
         await self.manager.send_personal(user_id, message)
 
 
@@ -490,7 +494,7 @@ _event_broadcaster: Optional[EventBroadcaster] = None
 
 
 def get_connection_manager() -> ConnectionManager:
-    """Get or create connection manager singleton"""
+    """Get or create connection manager singleton."""
     global _connection_manager
     if _connection_manager is None:
         _connection_manager = ConnectionManager()
@@ -498,7 +502,7 @@ def get_connection_manager() -> ConnectionManager:
 
 
 def get_event_broadcaster() -> EventBroadcaster:
-    """Get or create event broadcaster singleton"""
+    """Get or create event broadcaster singleton."""
     global _event_broadcaster
     if _event_broadcaster is None:
         _event_broadcaster = EventBroadcaster(get_connection_manager())

@@ -15,7 +15,7 @@
  */
 
 import { logger } from '@/lib/utils/logger';
-import { awsApiClient, LambdaFunction as APILambdaFunction, PaginatedResponse, getErrorMessage } from '@/lib/api/aws-client';
+import { awsApiClient, getErrorMessage } from '@/lib/api/aws-client';
 
 /**
  * Frontend Lambda function interface - matches backend DTO
@@ -344,20 +344,3 @@ export async function getLambdaCostAnalysis(region?: string): Promise<LambdaCost
         };
     }
 }
-
-/**
- * Get Lambda function summary
- */
-export async function getLambdaSummary(region?: string): Promise<{ total: number; activeRegions: string[] }> {
-    try {
-        const functions = await getLambdaFunctions(region);
-        return {
-            total: functions.length,
-            activeRegions: [...new Set(functions.map(f => f.region))],
-        };
-    } catch (error) {
-        logger.error(`Error getting Lambda summary: ${error}`);
-        return { total: 0, activeRegions: [] };
-    }
-}
-

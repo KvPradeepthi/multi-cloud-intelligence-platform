@@ -165,7 +165,7 @@ export interface AIQueryResponse {
 // CONFIGURATION
 // ============================================================================
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 const REQUEST_TIMEOUT = 30000; // 30 seconds
 const MAX_RETRIES = 3;
 const RETRY_DELAY = 1000; // 1 second, increases exponentially
@@ -181,9 +181,9 @@ export class AWSAPIClient {
   private isRefreshing = false;
   private refreshSubscribers: Array<(token: string) => void> = [];
 
-  constructor() {
+  constructor(baseURL: string = API_BASE_URL) {
     this.axiosInstance = axios.create({
-      baseURL: API_BASE_URL,
+      baseURL,
       timeout: REQUEST_TIMEOUT,
       headers: {
         'Content-Type': 'application/json',
@@ -225,10 +225,17 @@ export class AWSAPIClient {
         const parsed = JSON.parse(tokens);
         this.accessToken = parsed.accessToken;
         this.refreshToken = parsed.refreshToken;
+        return;
       } catch (e) {
         console.error('Failed to parse stored tokens', e);
       }
     }
+    this.accessToken = localStorage.getItem('access_token');
+    this.refreshToken = localStorage.getItem('refresh_token');
+  }
+
+  public setTokens(accessToken: string, refreshToken: string): void {
+    this.saveTokensToStorage(accessToken, refreshToken);
   }
 
   public saveTokensToStorage(accessToken: string, refreshToken: string): void {
@@ -238,12 +245,24 @@ export class AWSAPIClient {
       'auth_tokens',
       JSON.stringify({ accessToken, refreshToken })
     );
+    localStorage.setItem('access_token', accessToken);
+    localStorage.setItem('refresh_token', refreshToken);
   }
 
   public clearTokens(): void {
     this.accessToken = null;
     this.refreshToken = null;
     localStorage.removeItem('auth_tokens');
+    localStorage.removeItem('access_token');
+    localStorage.removeItem('refresh_token');
+  }
+
+  public isAuthenticated(): boolean {
+    return Boolean(this.accessToken);
+  }
+
+  public getErrorMessage(error: unknown): string {
+    return getErrorMessage(error);
   }
 
   private async handleResponseError(error: AxiosError): Promise<never> {
@@ -506,6 +525,10 @@ export const awsApiClient = new AWSAPIClient();
  * Handle API errors and convert to user-friendly messages
  */
 export function getErrorMessage(error: unknown): string {
+  const errObj = error as { response?: { status?: number; data?: { error?: string } }; message?: string; code?: string } | null;
+  if (errObj?.response?.status === 401) {
+    return 'Unauthorized: authentication required. Please log in again.';
+  }
   if (axios.isAxiosError(error)) {
     if (error.response?.data?.error) {
       return error.response.data.error;
@@ -517,6 +540,9 @@ export function getErrorMessage(error: unknown): string {
       return 'Request timeout. Please try again.';
     }
     return error.message || 'An error occurred';
+  }
+  if (error instanceof Error) {
+    return error.message;
   }
   return String(error);
 }

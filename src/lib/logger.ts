@@ -80,12 +80,12 @@ class Logger {
   /**
    * Format log entry for console
    */
-  private formatForConsole(entry: LogEntry): string[] {
+  private formatForConsole(entry: LogEntry): unknown[] {
     const prefix = `[${entry.level.toUpperCase()}] ${entry.timestamp}`;
     const correlation = entry.correlationId ? ` [${entry.correlationId}]` : '';
     const user = entry.userId ? ` [user: ${entry.userId}]` : '';
 
-    const args = [`${prefix}${correlation}${user} ${entry.message}`];
+    const args: unknown[] = [`${prefix}${correlation}${user} ${entry.message}`];
 
     if (entry.context && Object.keys(entry.context).length > 0) {
       args.push(entry.context);

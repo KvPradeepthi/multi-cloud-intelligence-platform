@@ -1,8 +1,8 @@
 @echo off
-REM Quick Start Script for Console Sensei Cloud Ops - Windows
+REM Quick Start Script for Multi-Cloud Intelligence Platform - Windows
 
 echo.
-echo ====== Console Sensei Cloud Ops - Local Development Setup ======
+echo ====== Multi-Cloud Intelligence Platform - Local Development Setup ======
 echo.
 
 REM Check if Node.js is installed
@@ -29,7 +29,7 @@ python --version
 
 echo.
 echo Installing frontend dependencies...
-call npm install
+call npm install --legacy-peer-deps
 
 if %ERRORLEVEL% NEQ 0 (
     echo ERROR: Frontend installation failed
@@ -60,8 +60,8 @@ echo.
 echo Next steps:
 echo.
 echo 1. Configure environment variables:
-echo    - Edit .env.local (frontend)
-echo    - Edit backend\.env (add ANTHROPIC_API_KEY)
+echo    - Copy .env.example to .env.local (frontend)
+echo    - Copy backend\.env.example to backend\.env (backend)
 echo.
 echo 2. Start backend server:
 echo    cd backend

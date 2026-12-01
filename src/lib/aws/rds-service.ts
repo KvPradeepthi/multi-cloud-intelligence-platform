@@ -1,5 +1,5 @@
 import { logger } from '@/lib/utils/logger';
-import { awsApiClient, RDSInstance as APIRDSInstance, PaginatedResponse, getErrorMessage } from '@/lib/api/aws-client';
+import { awsApiClient, RDSInstance as APIRDSInstance, getErrorMessage } from '@/lib/api/aws-client';
 
 /**
  * RDS (Relational Database Service) Service

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/app/components/ui/card';
+import { Card, CardContent } from '@/app/components/ui/card';
 import { Button } from '@/app/components/ui/button';
 import { Badge } from '@/app/components/ui/badge';
 import { Progress } from '@/app/components/ui/progress';
@@ -350,7 +350,7 @@ export function MultiAccountPage() {
                                 <div className="text-sm">
                                     <p className="font-medium">IAM Role Required</p>
                                     <p className="text-muted-foreground mt-1">
-                                        You'll need to create an IAM role with read permissions for ConsoleSensei to access your AWS resources.
+                                        You'll need to create an IAM role with read permissions for Multi-Cloud Intelligence to access your AWS resources.
                                     </p>
                                     <Button variant="link" className="h-auto p-0 mt-2">
                                         <ExternalLink className="w-3 h-3 mr-1" />

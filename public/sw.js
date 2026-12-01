@@ -1,4 +1,4 @@
-const CACHE_NAME = 'consolesensei-v1';
+const CACHE_NAME = 'mcip-cache-v1';
 const STATIC_ASSETS = [
     '/',
     '/index.html',

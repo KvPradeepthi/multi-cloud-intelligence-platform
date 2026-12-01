@@ -58,12 +58,12 @@ export function RegisterPage() {
         <Link
           to="/"
           className="flex items-center justify-center gap-3 mb-8"
-          aria-label="Go to ConsoleSensei homepage"
+          aria-label="Go to Multi-Cloud Intelligence homepage"
         >
           <div className="flex items-center justify-center w-10 h-10 rounded-xl bg-primary">
             <Cloud className="w-6 h-6 text-primary-foreground" />
           </div>
-          <span className="text-2xl font-semibold">ConsoleSensei</span>
+          <span className="text-2xl font-semibold">Multi-Cloud Ops</span>
         </Link>
 
         <div className="grid md:grid-cols-2 gap-8">

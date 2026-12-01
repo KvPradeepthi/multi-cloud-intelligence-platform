@@ -1,5 +1,5 @@
 /**
- * Feature flags for ConsoleSensei
+ * Feature flags for Multi-Cloud Intelligence Platform
  * Allows enabling/disabling features without code changes
  */
 

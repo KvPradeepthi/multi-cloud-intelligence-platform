@@ -20,7 +20,7 @@ class RedisConfig:
 @dataclass
 class DatabaseConfig:
     """Database configuration."""
-    url: str = os.getenv('DATABASE_URL', 'postgresql://localhost/console_sensei')
+    url: str = os.getenv('DATABASE_URL', 'postgresql://localhost/multicloud_db')
     pool_size: int = int(os.getenv('DB_POOL_SIZE', 20))
     max_overflow: int = int(os.getenv('DB_MAX_OVERFLOW', 40))
     pool_timeout: int = int(os.getenv('DB_POOL_TIMEOUT', 30))
@@ -62,7 +62,7 @@ class RateLimitConfig:
 class DistributedConfig:
     """Distributed systems configuration."""
     instance_id: str = os.getenv('INSTANCE_ID', 'default')
-    cluster_name: str = os.getenv('CLUSTER_NAME', 'console-sensei')
+    cluster_name: str = os.getenv('CLUSTER_NAME', 'multi-cloud-intelligence')
     enable_distributed_tracing: bool = os.getenv('DISTRIBUTED_TRACING', 'true').lower() == 'true'
     enable_metrics: bool = os.getenv('ENABLE_METRICS', 'true').lower() == 'true'
     metrics_port: int = int(os.getenv('METRICS_PORT', 9090))

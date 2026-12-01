@@ -132,6 +132,10 @@ export async function updateFindingStatus(id: string, status: SecurityFinding['s
     return data;
 }
 
+export async function getSecurityFindings(): Promise<SecurityData> {
+    return fetchSecurityData();
+}
+
 export async function runSecurityScan(): Promise<SecurityData> {
     if (isDemoMode) {
         await new Promise(resolve => setTimeout(resolve, 3000)); // Simulate scan time

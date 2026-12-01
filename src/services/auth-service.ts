@@ -6,10 +6,13 @@ export interface AuthResult {
     error: string | null;
 }
 
+const USER_STORAGE_KEY = 'mcip_user';
+const AUTH_STORAGE_KEY = 'mcip_auth';
+
 // Mock user for demo mode
 const DEMO_USER: User = {
     id: 'demo-user-001',
-    email: 'demo@consolesensei.cloud',
+    email: 'demo@example.com',
     name: 'Demo User',
     avatarUrl: undefined,
     awsAccountId: '123456789012',
@@ -32,8 +35,8 @@ export const authService = {
                 email,
                 name: email.split('@')[0],
             };
-            localStorage.setItem('consolesensei_user', JSON.stringify(user));
-            localStorage.setItem('consolesensei_auth', 'true');
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+            localStorage.setItem(AUTH_STORAGE_KEY, 'true');
             return { user, error: null };
         }
 
@@ -68,8 +71,8 @@ export const authService = {
                 email,
                 name,
             };
-            localStorage.setItem('consolesensei_user', JSON.stringify(user));
-            localStorage.setItem('consolesensei_auth', 'true');
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+            localStorage.setItem(AUTH_STORAGE_KEY, 'true');
             return { user, error: null };
         }
 
@@ -105,6 +108,8 @@ export const authService = {
     async signOut(): Promise<{ error: string | null }> {
         if (isDemoMode) {
             await delay(300);
+            localStorage.removeItem(USER_STORAGE_KEY);
+            localStorage.removeItem(AUTH_STORAGE_KEY);
             localStorage.removeItem('consolesensei_user');
             localStorage.removeItem('consolesensei_auth');
             return { error: null };
@@ -119,11 +124,15 @@ export const authService = {
      */
     async getSession(): Promise<AuthResult> {
         if (isDemoMode) {
-            const storedAuth = localStorage.getItem('consolesensei_auth');
-            const storedUser = localStorage.getItem('consolesensei_user');
+            const storedAuth = localStorage.getItem(AUTH_STORAGE_KEY) || localStorage.getItem('consolesensei_auth');
+            const storedUser = localStorage.getItem(USER_STORAGE_KEY) || localStorage.getItem('consolesensei_user');
 
             if (storedAuth === 'true' && storedUser) {
-                return { user: JSON.parse(storedUser), error: null };
+                try {
+                    return { user: JSON.parse(storedUser), error: null };
+                } catch {
+                    return { user: null, error: null };
+                }
             }
             return { user: null, error: null };
         }
@@ -157,8 +166,8 @@ export const authService = {
                 name: `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`,
                 email: `user@${provider}.com`,
             };
-            localStorage.setItem('consolesensei_user', JSON.stringify(user));
-            localStorage.setItem('consolesensei_auth', 'true');
+            localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+            localStorage.setItem(AUTH_STORAGE_KEY, 'true');
             window.location.href = '/app';
             return { error: null };
         }
@@ -179,10 +188,10 @@ export const authService = {
     async updateProfile(updates: { name?: string; avatarUrl?: string }): Promise<AuthResult> {
         if (isDemoMode) {
             await delay(500);
-            const storedUser = localStorage.getItem('consolesensei_user');
+            const storedUser = localStorage.getItem(USER_STORAGE_KEY) || localStorage.getItem('consolesensei_user');
             if (storedUser) {
                 const user = { ...JSON.parse(storedUser), ...updates };
-                localStorage.setItem('consolesensei_user', JSON.stringify(user));
+                localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
                 return { user, error: null };
             }
             return { user: null, error: 'No user found' };

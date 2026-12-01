@@ -90,7 +90,6 @@ export function BudgetAlertsPage() {
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
     const [selectedBudget, setSelectedBudget] = useState<Budget | null>(null);
     const [detailsDialogOpen, setDetailsDialogOpen] = useState(false);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const loadBudgets = async () => {
@@ -115,8 +114,6 @@ export function BudgetAlertsPage() {
                 logger.error(`Failed to load budgets: ${error}`);
                 setBudgets(DEMO_BUDGETS);
                 setAlerts(DEMO_ALERTS);
-            } finally {
-                setLoading(false);
             }
         };
 

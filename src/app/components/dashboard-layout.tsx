@@ -223,7 +223,7 @@ export function DashboardLayout() {
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary">
                 <Cloud className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
               </div>
-              <span className="text-base font-semibold text-sidebar-foreground">ConsoleSensei</span>
+              <span className="text-base font-semibold text-sidebar-foreground">Multi-Cloud Ops</span>
             </Link>
           </div>
 
@@ -269,7 +269,7 @@ export function DashboardLayout() {
               </Button>
               <div className="flex items-center gap-2 md:hidden">
                 <Cloud className="w-5 h-5 text-primary" aria-hidden="true" />
-                <span className="text-base font-semibold">ConsoleSensei</span>
+                <span className="text-base font-semibold">Multi-Cloud Ops</span>
               </div>
               {/* Search hint */}
               <button
@@ -348,7 +348,7 @@ export function DashboardLayout() {
                   <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary">
                     <Cloud className="w-5 h-5 text-primary-foreground" />
                   </div>
-                  <span className="text-base font-semibold">ConsoleSensei</span>
+                  <span className="text-base font-semibold">Multi-Cloud Ops</span>
                 </Link>
                 <Button variant="ghost" size="icon" onClick={closeSidebar} aria-label="Close navigation">
                   <X className="w-5 h-5" />

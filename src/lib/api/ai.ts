@@ -41,8 +41,21 @@ export interface AIUsageStats {
     demo_mode?: boolean;
 }
 
-const API_BASE_URL = 'http://localhost:5000';
-const API_KEY = 'demo-key';
+const API_BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/api\/v1\/?$/, '');
+
+function getAuthHeaders(): Record<string, string> {
+    const headers: Record<string, string> = {
+        'Content-Type': 'application/json',
+    };
+    const token =
+        typeof window !== 'undefined'
+            ? sessionStorage.getItem('access_token') || localStorage.getItem('access_token')
+            : null;
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+    return headers;
+}
 
 /**
  * Generate demo response for development
@@ -91,12 +104,9 @@ export async function queryAIChat(
             return generateDemoResponse(question);
         }
 
-        const response = await fetch(`${API_BASE_URL}/api/v1/ai/chat`, {
+        const response = await fetch(`${API_BASE_URL}/api/v1/ai/query`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-API-Key': API_KEY,
-            },
+            headers: getAuthHeaders(),
             body: JSON.stringify({
                 question,
                 context: context || {},
@@ -110,13 +120,21 @@ export async function queryAIChat(
 
         const data = await response.json();
         if (data.success && data.data) {
-            return data.data;
+            return {
+                success: true,
+                answer: data.data.answer || data.data.response || '',
+                model: data.data.metadata?.model || 'claude-3-5-sonnet-20241022',
+                input_tokens: data.data.metadata?.input_tokens || 0,
+                output_tokens: data.data.metadata?.output_tokens || 0,
+                cost_usd: data.data.metadata?.cost_usd || 0,
+                timestamp: new Date().toISOString(),
+            };
         }
 
         throw new Error(data.error || 'Unknown API error');
     } catch (error) {
         logger.error(`AI chat error: ${error}`);
-        return handleApiError(error) as any;
+        throw handleApiError(error);
     }
 }
 
@@ -131,10 +149,7 @@ export async function getAIUsageStats(days: number = 30): Promise<AIUsageStats> 
 
         const response = await fetch(`${API_BASE_URL}/api/v1/ai/usage?days=${days}`, {
             method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-API-Key': API_KEY,
-            },
+            headers: getAuthHeaders(),
         });
 
         if (!response.ok) {
@@ -150,7 +165,7 @@ export async function getAIUsageStats(days: number = 30): Promise<AIUsageStats> 
         throw new Error(data.error || 'Unknown API error');
     } catch (error) {
         logger.error(`AI usage stats error: ${error}`);
-        return handleApiError(error) as any;
+        throw handleApiError(error);
     }
 }
 

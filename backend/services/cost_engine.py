@@ -5,7 +5,7 @@ Aggregates and normalizes cost data from AWS, GCP, and Claude AI.
 
 import logging
 from typing import Dict, Any, List, Optional
-from datetime import datetime
+from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 

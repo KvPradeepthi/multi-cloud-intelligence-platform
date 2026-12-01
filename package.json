@@ -1,10 +1,14 @@
 {
-  "name": "@consolesensei/cloud-ui",
+  "name": "multi-cloud-intelligence-platform",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
   "type": "module",
-  "description": "ConsoleSensei Cloud - AWS monitoring and cost optimization dashboard",
-  "author": "ConsoleSensei Team",
+  "description": "Multi-Cloud Infrastructure Intelligence Platform - Cloud monitoring, FinOps cost intelligence, and security auditing dashboard",
+  "author": "Veera Pradeepthi Kamichetty <https://github.com/KvPradeepthi>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KvPradeepthi/multi-cloud-intelligence-platform.git"
+  },
   "license": "MIT",
   "scripts": {
     "build": "vite build",
@@ -81,6 +85,7 @@
     "react-router": "^7.13.0",
     "react-slick": "0.31.0",
     "recharts": "2.15.2",
+    "socket.io-client": "^4.8.4",
     "sonner": "2.0.3",
     "tailwind-merge": "3.2.0",
     "tw-animate-css": "1.3.8",
@@ -89,14 +94,18 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.12",
+    "@testing-library/dom": "^10.4.0",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
     "@vitejs/plugin-react": "4.7.0",
     "@vitest/coverage-v8": "^4.0.18",
     "jsdom": "^27.4.0",
     "rollup-plugin-visualizer": "^6.0.5",
     "tailwindcss": "4.1.12",
+    "typescript": "^5.7.2",
     "vite": "^6.4.1",
     "vitest": "^4.0.18"
   },

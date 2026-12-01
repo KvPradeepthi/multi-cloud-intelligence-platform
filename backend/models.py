@@ -1,5 +1,5 @@
 """
-Database Models and Schemas for ConsoleSensei Enterprise RBAC
+Database Models and Schemas for Multi-Cloud Intelligence Platform RBAC
 
 This module defines Pydantic models for type safety and database schemas
 for Supabase integration with proper role-based access control.

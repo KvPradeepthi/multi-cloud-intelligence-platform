@@ -1,5 +1,5 @@
 /**
- * Accessibility utilities for ConsoleSensei
+ * Accessibility utilities for Multi-Cloud Intelligence Platform
  * Provides helpers for ARIA labels, keyboard navigation, and screen reader support
  */
 

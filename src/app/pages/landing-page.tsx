@@ -56,11 +56,11 @@ const FEATURES = [
   },
 ];
 
-// Stats with stable IDs
-const STATS = [
-  { id: 'stat-resources', value: '10K+', label: 'AWS Resources Scanned' },
-  { id: 'stat-uptime', value: '99.9%', label: 'Uptime SLA' },
-  { id: 'stat-savings', value: '$50K+', label: 'Costs Saved' },
+// Capability highlights (verified platform architecture scope)
+const CAPABILITIES = [
+  { id: 'cap-providers', value: 'AWS + GCP', label: 'Multi-Cloud Monitoring' },
+  { id: 'cap-services', value: '13+ Services', label: 'Compute, Storage, DB & Security' },
+  { id: 'cap-security', value: 'JWT + RBAC', label: 'Role-Based Access Control' },
 ];
 
 export function LandingPage() {
@@ -77,12 +77,12 @@ export function LandingPage() {
             <Link
               to="/"
               className="flex items-center gap-3"
-              aria-label="ConsoleSensei Cloud Home"
+              aria-label="Multi-Cloud Intelligence Platform Home"
             >
               <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary">
                 <Cloud className="w-5 h-5 text-primary-foreground" aria-hidden="true" />
               </div>
-              <span className="text-xl font-semibold">ConsoleSensei Cloud</span>
+              <span className="text-xl font-semibold">Multi-Cloud Intelligence</span>
             </Link>
 
             <div className="flex items-center gap-4">
@@ -153,6 +153,7 @@ export function LandingPage() {
 
       {/* Features Grid */}
       <section
+        id="features"
         className="container mx-auto px-6 py-20 border-t border-border"
         aria-labelledby="features-heading"
       >
@@ -184,26 +185,26 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* Stats Section */}
+      {/* Platform Capabilities Section */}
       <section
         className="container mx-auto px-6 py-20 border-t border-border"
         aria-labelledby="stats-heading"
       >
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-12">
-            <h2 id="stats-heading" className="sr-only">Our Impact</h2>
+            <h2 id="stats-heading" className="sr-only">Platform Architecture</h2>
             <p className="text-sm text-muted-foreground uppercase tracking-wider mb-8">
-              Trusted by developers worldwide
+              Engineered for Multi-Cloud Observability &amp; FinOps
             </p>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
-            {STATS.map((stat) => (
-              <div key={stat.id} className="text-center">
+            {CAPABILITIES.map((cap) => (
+              <div key={cap.id} className="text-center">
                 <div className="text-4xl font-bold text-primary mb-2">
-                  {stat.value}
+                  {cap.value}
                 </div>
-                <div className="text-muted-foreground">{stat.label}</div>
+                <div className="text-muted-foreground">{cap.label}</div>
               </div>
             ))}
           </div>
@@ -239,49 +240,63 @@ export function LandingPage() {
             <Link
               to="/"
               className="flex items-center gap-3"
-              aria-label="ConsoleSensei Cloud Home"
+              aria-label="Multi-Cloud Intelligence Platform Home"
             >
               <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary">
                 <Cloud className="w-4 h-4 text-primary-foreground" aria-hidden="true" />
               </div>
-              <span className="font-semibold">ConsoleSensei Cloud</span>
+              <span className="font-semibold">Multi-Cloud Intelligence Platform</span>
             </Link>
 
-            <nav className="flex gap-6 text-sm text-muted-foreground" aria-label="Footer navigation">
-              <Link
-                to="/privacy"
+            <nav className="flex flex-wrap gap-6 text-sm text-muted-foreground" aria-label="Footer navigation">
+              <a
+                href="#features"
                 className="hover:text-foreground transition-colors"
-                aria-label="Privacy Policy"
+                aria-label="Platform features"
               >
-                Privacy
+                Features
+              </a>
+              <Link
+                to="/app"
+                className="hover:text-foreground transition-colors"
+                aria-label="Open Dashboard"
+              >
+                Dashboard
               </Link>
               <Link
-                to="/terms"
+                to="/login"
                 className="hover:text-foreground transition-colors"
-                aria-label="Terms of Service"
+                aria-label="Sign in"
               >
-                Terms
+                Sign In
               </Link>
-              <Link
-                to="/docs"
+              <a
+                href="https://github.com/KvPradeepthi/multi-cloud-intelligence-platform"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="hover:text-foreground transition-colors"
-                aria-label="Documentation"
+                aria-label="GitHub Repository"
               >
-                Documentation
-              </Link>
-              <Link
-                to="/support"
-                className="hover:text-foreground transition-colors"
-                aria-label="Support"
-              >
-                Support
-              </Link>
+                GitHub
+              </a>
             </nav>
           </div>
 
-          <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground">
+          <div className="mt-8 pt-8 border-t border-border text-center text-sm text-muted-foreground space-y-1">
             <p>
-              © {new Date().getFullYear()} ConsoleSensei Cloud. We never ask for your AWS password.
+              © {new Date().getFullYear()} Multi-Cloud Intelligence Platform. Maintained by{' '}
+              <a
+                href="https://github.com/KvPradeepthi"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-foreground hover:underline font-medium"
+              >
+                Veera Pradeepthi Kamichetty
+              </a>
+              .
+            </p>
+            <p className="text-xs">
+              Read-only IAM roles recommended — we never ask for your cloud root password.
             </p>
           </div>
         </div>

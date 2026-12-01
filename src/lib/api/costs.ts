@@ -1,11 +1,13 @@
 import { supabase, isDemoMode } from '@/lib/supabase';
-import { handleApiError, AppError } from '@/lib/utils/error-handler';
+import { handleApiError, AppErrorClass } from '@/lib/utils/error-handler';
 import { logger } from '@/lib/utils/logger';
 import { LRUCache } from '@/lib/utils/cache';
 import { analytics } from '@/lib/utils/analytics';
 
+const COST_CACHE_TTL_MS = 5 * 60 * 1000;
 // Cache for cost data (5 minute TTL)
-const costCache = new LRUCache<CostData>(10, { ttl: 5 * 60 * 1000 });
+const costCache = new LRUCache<CostData>(10);
+const costTrendsCache = new LRUCache<MonthlyCost[]>(10);
 
 // Types
 export interface MonthlyCost {
@@ -106,8 +108,8 @@ export async function fetchCostData(): Promise<CostData> {
                 potentialSavings,
             };
             
-            costCache.set(cacheKey, result);
-            analytics.trackEvent('cost_data_fetched', { source: 'demo' });
+            costCache.set(cacheKey, result, COST_CACHE_TTL_MS);
+            analytics.trackEvent('cost_data_fetched', 'costs', { source: 'demo' });
             return result;
         }
 
@@ -116,16 +118,16 @@ export async function fetchCostData(): Promise<CostData> {
             .select('*')
             .single();
 
-        if (error) throw new AppError('Failed to fetch cost data', 'COST_FETCH_ERROR', 400, { originalError: error });
+        if (error) throw new AppErrorClass('COST_FETCH_ERROR', 'Failed to fetch cost data', 400, { originalError: error });
         
-        costCache.set(cacheKey, data);
+        costCache.set(cacheKey, data, COST_CACHE_TTL_MS);
         logger.info('Cost data fetched successfully', { source: 'supabase' });
-        analytics.trackEvent('cost_data_fetched', { source: 'supabase' });
+        analytics.trackEvent('cost_data_fetched', 'costs', { source: 'supabase' });
         return data;
     } catch (error) {
         const appError = handleApiError(error);
         logger.error('Error fetching cost data', appError);
-        analytics.trackError(appError);
+        analytics.trackError('cost_fetch_error', appError.code, { message: appError.message });
         throw appError;
     }
 }
@@ -133,7 +135,7 @@ export async function fetchCostData(): Promise<CostData> {
 export async function fetchCostTrends(months: number = 6): Promise<MonthlyCost[]> {
     try {
         const cacheKey = `cost_trends_${months}`;
-        const cached = costCache.get(cacheKey);
+        const cached = costTrendsCache.get(cacheKey);
         if (cached) {
             logger.debug(`Cost trends (${months} months) retrieved from cache`);
             return cached;
@@ -142,16 +144,24 @@ export async function fetchCostTrends(months: number = 6): Promise<MonthlyCost[]
         if (isDemoMode) {
             await new Promise(resolve => setTimeout(resolve, 300));
             const result = DEMO_MONTHLY_COSTS.slice(-months);
-            costCache.set(cacheKey, result);
+            costTrendsCache.set(cacheKey, result, COST_CACHE_TTL_MS);
             return result;
         }
 
         const { data, error } = await supabase
             .from('monthly_costs')
             .select('*')
-        .order('month', { ascending: true })
-        .limit(months);
+            .order('month', { ascending: true })
+            .limit(months);
 
-    if (error) throw error;
-    return data || [];
+        if (error) throw error;
+        const result = data || [];
+        costTrendsCache.set(cacheKey, result, COST_CACHE_TTL_MS);
+        return result;
+    } catch (error) {
+        const appError = handleApiError(error);
+        logger.error('Error fetching cost trends', appError);
+        analytics.trackError('cost_trends_error', appError.code, { message: appError.message });
+        throw appError;
+    }
 }

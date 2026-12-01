@@ -226,44 +226,48 @@ def verify_websocket():
 # ============================================================================
 
 def create_test_user():
-    """Create test user in database"""
-    print_header("STEP 7: Creating Test User")
-    
+    """Create optional seed admin user if SEED_ADMIN_EMAIL and SEED_ADMIN_PASSWORD are provided."""
+    print_header("STEP 7: Optional Admin Seed User")
+
+    seed_email = os.getenv("SEED_ADMIN_EMAIL")
+    seed_password = os.getenv("SEED_ADMIN_PASSWORD")
+    if not seed_email or not seed_password:
+        print_info("SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD not set; skipping seed user creation")
+        return True
+
     try:
         from database import SessionLocal
         from db_models import User
         import bcrypt
-        
+
         db = SessionLocal()
         try:
-            # Check if test user exists
-            existing = db.query(User).filter(User.email == "admin@test.local").first()
+            existing = db.query(User).filter(User.email == seed_email).first()
             if existing:
-                print_info("Test user already exists")
+                print_info("Seed admin user already exists")
                 return True
-            
-            # Create test user
-            password_hash = bcrypt.hashpw(b"test-password-123", bcrypt.gensalt()).decode()
+
+            password_hash = bcrypt.hashpw(seed_password.encode(), bcrypt.gensalt()).decode()
             user = User(
-                email="admin@test.local",
+                email=seed_email,
                 password_hash=password_hash,
-                full_name="Test Admin",
+                full_name=os.getenv("SEED_ADMIN_NAME", "Platform Admin"),
                 role="admin",
                 is_active=True,
                 is_verified=True,
             )
-            
+
             db.add(user)
             db.commit()
-            
-            print_success("Test user created: admin@test.local / test-password-123")
+
+            print_success(f"Seed admin user created: {seed_email}")
             return True
-        
+
         finally:
             db.close()
-    
+
     except Exception as e:
-        print_error(f"Test user creation error: {str(e)}")
+        print_error(f"Seed user creation error: {str(e)}")
         return False
 
 # ============================================================================
@@ -275,7 +279,7 @@ def main():
     print("\n")
     print("╔" + "="*68 + "╗")
     print("║" + " "*68 + "║")
-    print("║" + "  Console Sensei Cloud Ops - Production Setup".center(68) + "║")
+    print("║" + "  Multi-Cloud Intelligence Platform - Production Setup".center(68) + "║")
     print("║" + " "*68 + "║")
     print("╚" + "="*68 + "╝")
     

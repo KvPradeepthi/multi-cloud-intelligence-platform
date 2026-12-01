@@ -2,9 +2,6 @@
 User-agent: *
 Allow: /
 
-# Sitemap
-Sitemap: https://consolesensei.cloud/sitemap.xml
-
 # Disallow admin and API routes
 Disallow: /api/
 Disallow: /admin/

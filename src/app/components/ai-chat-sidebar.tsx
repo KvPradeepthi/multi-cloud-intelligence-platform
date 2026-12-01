@@ -1,7 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-// @ts-ignore - these icons exist at runtime but lack TS definitions in this version
-import { Bot, Send, MessageCircle } from 'lucide-react';
-import { X, Trash2, Sparkles } from 'lucide-react';
+import { Bot, Send, X, Trash2, Sparkles } from 'lucide-react';
 import { Button } from '@/app/components/ui/button';
 import { cn } from '@/app/components/ui/utils';
 import { logger } from '@/lib/utils/logger';
@@ -19,16 +17,24 @@ const SUGGESTIONS = [
   'Show savings recommendations',
 ];
 
-const API_BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 async function queryAI(question: string, context?: Record<string, unknown>): Promise<string> {
   try {
+    const token =
+      (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('access_token')) ||
+      (typeof localStorage !== 'undefined' && localStorage.getItem('access_token')) ||
+      null;
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+    };
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
     const response = await fetch(`${API_BASE_URL}/api/v1/ai/chat`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-API-Key': process.env.REACT_APP_API_KEY || 'demo-key',
-      },
+      headers,
       body: JSON.stringify({
         question,
         context: context || {},
@@ -71,7 +77,7 @@ function generateFallbackResponse(q: string): string {
   return 'I can help you analyze your cloud costs, identify savings, explain anomalies, or review security posture. Try asking: "What is my biggest cost driver?" or "How can I reduce EC2 spend?"';
 }
 
-const STORAGE_KEY = 'consoleSensei_chat_history';
+const STORAGE_KEY = 'mcip_chat_history';
 
 export function AIChatSidebar({ open, onClose }: { open: boolean, onClose: () => void }) {
   const [input, setInput]     = useState('');

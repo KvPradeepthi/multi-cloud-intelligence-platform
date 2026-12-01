@@ -46,10 +46,9 @@ export interface SecurityAlert {
 
 class WebSocketClient {
   private socket: Socket | null = null;
-  private reconnectAttempts = 0;
   private maxReconnectAttempts = 5;
   private reconnectDelay = 1000;
-  private heartbeatInterval: NodeJS.Timeout | null = null;
+  private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
   private listeners: Map<string, Set<(data: any) => void>> = new Map();
   private isConnected = false;
 
@@ -72,7 +71,6 @@ class WebSocketClient {
 
         this.socket.on('connect', () => {
           this.isConnected = true;
-          this.reconnectAttempts = 0;
           console.log('[WebSocket] Connected to server');
           this.startHeartbeat();
           resolve();
@@ -272,7 +270,7 @@ class WebSocketClient {
   getStatus(): 'connected' | 'disconnected' | 'connecting' {
     if (!this.socket) return 'disconnected';
     if (this.socket.connected) return 'connected';
-    if (this.socket.connecting) return 'connecting';
+    if ((this.socket as unknown as { connecting?: boolean }).connecting) return 'connecting';
     return 'disconnected';
   }
 }

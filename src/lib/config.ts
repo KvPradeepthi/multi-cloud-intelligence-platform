@@ -9,7 +9,7 @@ export const config = {
         timeout: 30000, // 30 seconds
         retryAttempts: 3,
         retryDelay: 1000, // 1 second
-        baseUrl: import.meta.env.VITE_API_URL || 'https://api.consolesensei.com',
+        baseUrl: import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1',
     },
 
     // Cache Configuration

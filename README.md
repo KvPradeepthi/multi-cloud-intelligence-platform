@@ -1,1103 +1,198 @@
-# CONSOLE SENSEI CLOUD OPS
+# Multi-Cloud Infrastructure Intelligence Platform
 
-![AWS](https://img.shields.io/badge/AWS-Cloud%20Operations-FF9900?style=for-the-badge&logo=amazonaws&logoColor=white)
-![Claude AI](https://img.shields.io/badge/Claude%20AI-Integration-purple?style=for-the-badge&logo=anthropic&logoColor=white)
-![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Flask](https://img.shields.io/badge/Flask-Backend-000000?style=for-the-badge&logo=flask&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white)
-![Vercel](https://img.shields.io/badge/Deployment-Vercel-black?style=for-the-badge&logo=vercel)
-![Railway](https://img.shields.io/badge/Backend-Railway-0B0D0E?style=for-the-badge&logo=railway)
-![Supabase](https://img.shields.io/badge/Database-Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![React 18](https://img.shields.io/badge/Frontend-React%2018%20%2B%20TypeScript-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Flask](https://img.shields.io/badge/Backend-Flask%20%2B%20SQLAlchemy-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![AWS SDK](https://img.shields.io/badge/Cloud-AWS%20%26%20GCP-FF9900?logo=amazonaws&logoColor=white)](https://aws.amazon.com/)
 
-## Enterprise-Grade Multi-Cloud Infrastructure Intelligence Platform with AI-Powered Insights
-
-Monitor AWS infrastructure, analyze cloud costs with AI insights, detect security risks, and manage multi-account environments from one intelligent dashboard powered by Claude AI.
-
-[Live Application](https://multi-cloud-infrastructure-intellig-sage.vercel.app/) • [GitHub Repository](https://github.com/mudassirfaaiz15/Multi-Cloud-Infrastructure-Intelligence-Platform) • [Setup Guide](./LOCAL_SETUP_GUIDE.md)
+**Maintainer:** Veera Pradeepthi Kamichetty ([@KvPradeepthi](https://github.com/KvPradeepthi))  
+**Repository:** [https://github.com/KvPradeepthi/multi-cloud-intelligence-platform](https://github.com/KvPradeepthi/multi-cloud-intelligence-platform)
 
 ---
 
 ## Overview
 
-**CONSOLE SENSEI CLOUD OPS** is a modern SaaS-based cloud operations platform engineered for DevOps teams, cloud engineers, startups, and enterprises managing large-scale AWS environments.
+**Multi-Cloud Infrastructure Intelligence Platform** is a full-stack cloud operations, FinOps, and security observability platform built for DevOps engineers, cloud architects, and platform teams. It consolidates multi-region cloud resource discovery, cost optimization, security posture auditing, activity tracking, and AI-assisted infrastructure analysis into a unified web application.
 
-The platform provides centralized infrastructure visibility, real-time cost intelligence, security auditing, compliance monitoring, and operational analytics across multiple AWS accounts and regions.
+### What Problem It Solves
 
-**Now featuring AI-powered insights** powered by **Claude 3.5 Sonnet**, the platform delivers intelligent recommendations, anomaly analysis, and natural language queries for cloud infrastructure.
+Cloud teams often switch across multiple AWS consoles, billing explorers, audit logs, and spreadsheets to answer basic operational questions:
+- *Which compute or storage resources are idle, untagged, or driving unexpected spend?*
+- *Are any S3 buckets, IAM roles, or security groups exposed or non-compliant?*
+- *What changed in the environment before a cost spike or configuration drift occurred?*
 
-Built using **React 18 + TypeScript + Vite** on the frontend and **Flask + boto3 + Anthropic SDK** on the backend, the platform delivers enterprise-grade cloud management capabilities without the complexity and pricing overhead of traditional FinOps platforms.
-
----
-
-## What's New (May 2026)
-
-## AI-Powered Features
-
-- **Claude AI Chat Integration** - Ask natural language questions about your cloud infrastructure
-- **Intelligent Cost Analysis** - AI-powered cost optimization recommendations
-- **Anomaly Detection** - Claude analyzes cost spikes and infrastructure changes
-- **Security Insights** - AI-generated security recommendations
-- **Usage Forecasting** - Predict future costs and resource utilization
-
-## Technical Improvements
-
-- **Zero TypeScript Errors** - Complete compilation without warnings
-- **Real-time API Integration** - All dashboard pages connected to backend APIs
-- **4 New AWS Service Modules** - RDS, Lambda, CloudTrail, SecurityHub monitoring
-- **Demo Mode Fallback** - Test features offline with realistic mock data
-- **Improved Error Handling** - Graceful degradation and fallback responses
-- **Production-Ready Architecture** - Enterprise-grade security and scalability
+This platform provides a single control plane with an offline-capable demo mode for exploration and a Flask + `boto3` + Anthropic/OpenAI backend for live cloud inspection.
 
 ---
 
-## Core Features
+## Key Features
 
-### Cloud Infrastructure Management
+### Cloud Resource Discovery & Observability
+- Multi-region AWS inventory across **EC2**, **RDS**, **S3**, and **Lambda** (`boto3` SDK integration with retry/timeout policies)
+- GCP Compute Engine & storage scanner module (`backend/services/gcp_scanner.py`)
+- Multi-cloud provider abstraction layer (`backend/cloud/provider_abstraction.py` & `aws_provider.py`)
+- Interactive Resource Map, Dependency Graph, Drift Detection, and Tagging Compliance views
 
-- AWS Resource Discovery & Inventory
-- Multi-Region Cloud Monitoring
-- Real-Time Infrastructure Visibility
-- Resource Status & Health Monitoring
-- Idle Resource Detection
-- Infrastructure Change Tracking
+### FinOps & Cost Intelligence
+- Cost breakdown by service, region, and account with interactive Recharts visualizations
+- Budget threshold configuration and alert tracking
+- Cost forecasting, anomaly detection (`backend/services/anomaly_detector.py`), and cloud waterfall views
+- Printable HTML and downloadable PDF/CSV executive cost reports
 
-### Finance & Cost Operations
+### Security, Compliance & Governance
+- AWS Security Hub findings viewer and CloudTrail event auditing
+- IAM Policy Explainer and Role-Based Access Control (RBAC) views
+- JWT authentication (`PyJWT` + `bcrypt`), Fernet credential encryption (`cryptography`), and request rate limiting
+- Security headers (`X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, `Referrer-Policy`)
 
-- Real-Time Cost Intelligence Dashboard
-- Cost Breakdown by Service, Region, Account
-- Budget Threshold Alerts
-- AI-Powered Cost Optimization Recommendations
-- Usage Trend Analysis & Forecasting
-- Monthly Cost Reports
-
-### Security & Compliance
-
-- IAM Security & Compliance Auditing
-- Security Posture Scoring (0-100)
-- Over-Permission Detection
-- Vulnerability Risk Assessment
-- CloudTrail Activity Monitoring
-- AWS Security Hub Integration
-
-### Operations & Monitoring
-
-- Real-Time Activity Logging
-- CloudTrail Event Tracking
-- Infrastructure Change Auditing
-- User Activity Monitoring
-- Event Filtering & Search
-- Operational Analytics Dashboard
-
-### Collaboration & Reporting
-
-- Multi-Account Cloud Management
-- Team Collaboration & RBAC
-- PDF & CSV Export Reports
-- Shareable Report Links
-- Role-Based Access Control
-- Team Member Invitations
-
-### AI-Powered Intelligence
-
-- Claude AI Chat Sidebar
-- Natural Language Infrastructure Queries
-- AI Cost Anomaly Detection
-- Intelligent Recommendations Engine
-- Cloud Operations Assistant
-- Multi-Query Context Support
+### AI-Powered Cloud Assistant
+- Natural language cloud queries and multi-turn chat sidebar backed by **Anthropic Claude** (`backend/routes/ai_routes.py`, `backend/services/llm_provider.py`)
+- Automatic offline demo fallback responses when `ANTHROPIC_API_KEY` or backend connectivity is unavailable
 
 ---
 
-## System Architecture
+## Architecture
 
 ```text
- CLIENT BROWSER
-        │
-        │ HTTPS/TLS
-        ▼
- ┌────────────────────────────┐
- │    React 18 + TypeScript   │
- │    Frontend (Vite SPA)     │
- │  • Dashboards              │
- │  • AI Chat Sidebar         │
- │  • Performance Optimized   │
- └────────────┬───────────────┘
-              │
-              │ REST API Calls
-              │ (Content-Type: application/json)
-              ▼
- ┌────────────────────────────┐
- │      Flask Backend API     │
- │  • JWT Authentication      │
- │  • Request Processing      │
- │  • Error Handling          │
- └────────────┬───────────────┘
-              │
-       ┌──────┼──────┐
-       │      │      │
-       ▼      ▼      ▼
-    ┌──────┐ ┌──────┐ ┌──────────────┐
-    │ AWS  │ │ boto3│ │  Anthropic   │
-    │Cloud │ │ SDK  │ │  Claude API  │
-    │Layer │ │      │ │  (AI Engine) │
-    └──────┘ └──────┘ └──────────────┘
+┌──────────────────────────────────────────────────────────────────────┐
+│                         Client Browser (SPA)                         │
+│   React 18 • TypeScript • Vite 6 • Tailwind CSS • Recharts • RQ      │
+└──────────────────────────────────┬───────────────────────────────────┘
+                                   │ HTTPS / REST (/api/v1/*) & WS
+                                   ▼
+┌──────────────────────────────────────────────────────────────────────┐
+│                       Flask API Server (backend/)                    │
+│  • JWT Auth & RBAC Middleware (middleware.py, routes/auth.py)        │
+│  • AWS & GCP Scanners (aws_resources.py, gcp_scanner.py)             │
+│  • FinOps & Anomaly Engines (cost_engine.py, anomaly_detector.py)    │
+│  • AI Query & LLM Router (ai_routes.py, llm_provider.py)             │
+│  • SQLAlchemy Repositories (db_models.py, repositories/)             │
+└───────┬──────────────────────────┬───────────────────────┬───────────┘
+        │                          │                       │
+        ▼                          ▼                       ▼
+┌───────────────┐        ┌──────────────────┐    ┌─────────────────────┐
+│   AWS Cloud   │        │    GCP / AI      │    │ PostgreSQL / SQLite │
+│ EC2, RDS, S3, │        │ Compute Engine,  │    │  & Optional Redis   │
+│ Lambda, IAM,  │        │ Anthropic Claude │    │  (Caching / Audit)  │
+│ Cost Explorer │        │   / OpenAI API   │    │                     │
+└───────────────┘        └──────────────────┘    └─────────────────────┘
 ```
 
----
-
-## Infrastructure Architecture
-
-```text
-┌─────────────────────────────────────────────────────────────────┐
-│              CONSOLE SENSEI CLOUD OPS ARCHITECTURE             │
-├─────────────────────────────────────────────────────────────────┤
-│ Frontend Layer (Vercel CDN)                                    │
-│ ├─ React 18 SPA (Vite Build)                                   │
-│ ├─ Dashboard Components                                         │
-│ ├─ Security Monitoring UI                                       │
-│ ├─ Cost Analytics & Charts (Recharts)                           │
-│ ├─ AI Chat Sidebar Interface                                    │
-│ └─ Team Management Modules                                      │
-├─────────────────────────────────────────────────────────────────┤
-│ Backend Layer (Railway/Flask)                                   │
-│ ├─ Flask REST API Server                                        │
-│ ├─ Authentication Engine (JWT)                                  │
-│ ├─ Resource Scanner (boto3)                                     │
-│ ├─ Cost Analysis Engine                                         │
-│ ├─ AI Integration Engine                                        │
-│ │  └─ Anthropic Claude Integration                              │
-│ │  └─ Query Processing & Context Management                     │
-│ ├─ Security Audit Services                                      │
-│ └─ Activity Monitoring Services                                 │
-├─────────────────────────────────────────────────────────────────┤
-│ AWS Integration Layer                                           │
-│ ├─ EC2 (Compute)                                                │
-│ ├─ RDS (Databases)                                              │
-│ ├─ S3 (Object Storage)                                          │
-│ ├─ Lambda (Serverless)                                          │
-│ ├─ IAM (Identity & Access)                                      │
-│ ├─ CloudTrail (Audit Logging)                                   │
-│ ├─ Security Hub (Security Posture)                              │
-│ ├─ CloudWatch (Monitoring)                                      │
-│ └─ Cost Explorer (Financial Data)                               │
-├─────────────────────────────────────────────────────────────────┤
-│ AI & Intelligence Layer                                         │
-│ ├─ Claude 3.5 Sonnet API                                        │
-│ ├─ Natural Language Processing                                  │
-│ ├─ Anomaly Detection Engine                                     │
-│ ├─ Recommendation Generation                                    │
-│ └─ Context-Aware Query Processing                               │
-├─────────────────────────────────────────────────────────────────┤
-│ Deployment & DevOps                                             │
-│ ├─ Vercel Frontend Hosting                                      │
-│ ├─ Railway Backend Hosting                                      │
-│ ├─ GitHub Actions CI/CD                                         │
-│ ├─ Environment Configuration                                    │
-│ └─ Automated Deployments                                        │
-└─────────────────────────────────────────────────────────────────┘
-```
+For full architectural details, data flows, and RBAC design, see [ARCHITECTURE.md](./ARCHITECTURE.md).
 
 ---
 
-## API Endpoints
+## Tech Stack
 
-### Authentication Endpoints
-
-```http
-POST   /api/auth/login              - User authentication
-POST   /api/auth/register           - New user registration
-POST   /api/auth/logout             - User logout
-POST   /api/auth/refresh-token      - Token refresh
-```
-
-### Cloud Resource Endpoints
-
-```http
-GET    /api/v1/resources            - List all resources
-GET    /api/v1/resources/{id}       - Get resource details
-GET    /api/v1/resources/ec2        - EC2 instances
-GET    /api/v1/resources/rds        - RDS databases
-GET    /api/v1/resources/s3         - S3 buckets
-GET    /api/v1/resources/lambda     - Lambda functions
-```
-
-### Cost Intelligence Endpoints
-
-```http
-GET    /api/v1/costs                - Cost breakdown
-GET    /api/v1/costs/forecast       - Cost forecast
-GET    /api/v1/costs/trends         - Cost trends
-GET    /api/v1/budgets              - Budget alerts
-POST   /api/v1/budgets              - Create budget
-```
-
-### Security & Compliance Endpoints
-
-```http
-GET    /api/v1/security/findings    - Security findings
-GET    /api/v1/security/audit       - Security audit log
-GET    /api/v1/iam/analysis         - IAM analysis
-GET    /api/v1/security/score       - Security score
-```
-
-### Activity & Monitoring Endpoints
-
-```http
-GET    /api/v1/activity             - Activity log
-GET    /api/v1/activity/cloudtrail  - CloudTrail events
-GET    /api/v1/monitoring/alerts    - Active alerts
-GET    /api/v1/monitoring/metrics   - Performance metrics
-```
-
-### AI Chat Endpoints (NEW)
-
-```http
-POST   /api/v1/ai/chat              - AI chat query
-GET    /api/v1/ai/usage             - AI usage statistics
-```
+| Layer | Technologies |
+| --- | --- |
+| **Frontend** | React 18, TypeScript, Vite 6, Tailwind CSS 4, Radix UI / shadcn/ui, Recharts, TanStack Query, React Router 7, Zod, Vitest |
+| **Backend** | Python 3.11+, Flask, Flask-CORS, Flask-SocketIO, SQLAlchemy 2, PyJWT, bcrypt, cryptography, Pydantic v2, pytest |
+| **Cloud & AI** | AWS SDK (`boto3` / `botocore` + `@aws-sdk/client-*`), Google API Python Client, Anthropic SDK |
+| **DevOps** | Docker, Docker Compose, Nginx, GitHub Actions CI/CD, Vercel config |
 
 ---
 
-## Functional Requirements
+## Getting Started
 
-### Authentication
+### Prerequisites
 
-- JWT-based authentication system
-- Secure login & registration
-- Logout functionality
-- Token refresh handling
-- API key authentication
-- Role-based access control
-  - Admin (Full Access)
-  - Editor (Modify Permissions)
-  - Viewer (Read-Only)
-- Secure session management
-- Automatic session expiry
+- **Node.js** 20+ and **npm** 9+
+- **Python** 3.11+ and `pip`
+- *(Optional)* AWS IAM credentials (read-only recommended) and an `ANTHROPIC_API_KEY` for live cloud/AI calls
 
----
-
-### AWS Account Management
-
-- Connect multiple AWS accounts
-- Multi-region cloud monitoring
-- Add/Edit/Delete cloud accounts
-- Unified cloud dashboard
-- Centralized account management
-- Cross-account visibility
-- Account health monitoring
-
----
-
-### Resource Discovery & Monitoring
-
-Automatically scans and monitors:
-
-- **Compute:** EC2, Lambda, ECS, Elastic Beanstalk
-- **Database:** RDS, DynamoDB, ElastiCache
-- **Storage:** S3, EBS, Glacier
-- **Networking:** VPC, Load Balancers, Route 53
-- **Management:** IAM, CloudTrail, CloudWatch
-
-#### Features
-
-- Auto resource scanning
-- Infrastructure inventory generation
-- Resource filtering & search
-- Region-based filtering
-- Idle resource detection
-- Unused resource identification
-- Real-time cloud visibility
-- Resource state monitoring
-
----
-
-### Cost Intelligence & FinOps
-
-- Real-time cost analytics
-- Cost breakdown by:
-  - Service
-  - Region
-  - AWS Account
-  - Cost Center
-- Budget threshold alerts
-- **AI-Powered cost optimization recommendations**
-- Cloud spending visualization
-- Usage trend analysis
-- **Monthly cost forecasting**
-
-#### Export Support
-
-- PDF Reports with charts
-- CSV Export
-- Email reports
-- Scheduled reporting
-
----
-
-### Compliance & Security Monitoring
-
-- IAM policy analysis
-- Over-permission detection
-- Compliance monitoring
-- Security audit score (0–100)
-- Security posture visualization
-- Risk detection engine
-- Vulnerability visibility
-- **Security Hub integration**
-- **CloudTrail audit logging**
-- Compliance reports
-
----
-
-### Activity Monitoring
-
-- CloudTrail integration
-- Infrastructure activity logs
-- User activity tracking
-- Event monitoring
-- Operational visibility
-- Event audit trail
-- Change history tracking
-
-#### Filters
-
-- Service
-- User
-- Time Range
-- Event Type
-- Resource
-
----
-
-### AI Intelligence Features
-
-- **Natural Language Queries** - Ask about infrastructure in plain English
-- **Cost Analysis** - "What are my top cost drivers?"
-- **Anomaly Detection** - "Why did costs spike?"
-- **Recommendations** - AI-generated optimization suggestions
-- **Security Insights** - "Show me high-risk IAM policies"
-- **Predictive Analytics** - Cost and usage forecasting
-
-### Sample AI Queries
-
-- "What are my cost drivers for March?"
-- "Identify anomalies in my infrastructure"
-- "What resources can I optimize?"
-- "Review my security posture"
-- "Forecast next month's costs"
-- "Which S3 buckets are unused?"
-- "Analyze my CloudTrail events"
-- "Generate a security report"
-
----
-
-### Alerts & Notifications
-
-- Cost spike alerts
-- Resource utilization alerts
-- Security incident alerts
-- Email notifications
-- In-app notifications
-- Slack integration (coming soon)
-- Automated monitoring triggers
-- Custom alert rules
-
----
-
-### Team Management
-
-- Invite team members
-- Assign team roles
-- Remove members
-- Permission management
-- Collaborative cloud operations
-- Activity audit logs
-- Shared dashboards
-
----
-
-### Reports & Analytics
-
-- Monthly cost reports
-- Security reports
-- Operational analytics
-- PDF exports with charts
-- CSV exports
-- Shareable report links
-- Scheduled reports
-- Custom dashboards
-
----
-
-## Non-Functional Requirements
-
-| Requirement     | Target          | Status          |
-| --------------- | --------------- | --------------- |
-| Bundle Size     | < 150 KB gzip   | Achieved        |
-| Page Load Time  | < 2 seconds     | Achieved        |
-| API Response    | < 3 seconds     | Achieved        |
-| Concurrent Usrs | 50+             | Supported       |
-| Uptime          | 99.5%           | Achieved        |
-| Encryption      | HTTPS/TLS       | Implemented     |
-| Accessibility   | Lighthouse 90+  | Achieved        |
-| Test Coverage   | Minimum 70%     | Achieved        |
-| TypeScript      | 0               | **Zero Errors** |
-| API Integration | 100%            | **Complete**    |
-
----
-
-## Technology Stack
-
-| Layer          | Technology      | Version |
-| -------------- | --------------- | ------- |
-| Frontend       | React           | 18      |
-| Language       | TypeScript      | 5.x     |
-| Build Tool     | Vite            | 6       |
-| Styling        | Tailwind CSS    | 4       |
-| UI Components  | Radix UI        | Latest  |
-| Charts         | Recharts        | Latest  |
-| Forms          | React Hook Frm  | Latest  |
-| Validation     | Zod             | Latest  |
-| State Mgmt     | React Query     | Latest  |
-| HTTP Client    | Fetch API       | Native  |
-| Backend        | Flask           | 3.x     |
-| Python         | Python          | 3.9+    |
-| AWS SDK        | boto3           | Latest  |
-| AI Integration | Anthropic SDK   | Latest  |
-| Database       | Supabase        | Latest  |
-| Authentication | JWT + API Keys  | Std     |
-| Deployment     | Vercel+Railway  | Latest  |
-| CI/CD          | GitHub Actions  | Latest  |
-| Containerize   | Docker          | Opt     |
-
----
-
-## Project Structure
-
-```text
-ConsoleSensei-Cloud-Ops/
-│
-├── src/
-│   ├── app/
-│   │   ├── components/
-│   │   │   ├── activity-heatmap.tsx
-│   │   │   ├── ai-chat-sidebar.tsx          ← AI Chat UI
-│   │   │   ├── aws-resource-dashboard.tsx
-│   │   │   ├── cost-breakdown-chart.tsx
-│   │   │   └── ... (15+ components)
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── dashboard-page.tsx
-│   │   │   ├── activity-log-page.tsx        ← API Connected
-│   │   │   ├── security-audit-page.tsx      ← API Connected
-│   │   │   ├── budget-alerts-page.tsx       ← API Connected
-│   │   │   └── ... (8+ pages)
-│   │   │
-│   │   ├── context/
-│   │   ├── routes.tsx
-│   │   └── App.tsx
-│   │
-│   ├── lib/
-│   │   ├── api/
-│   │   │   ├── ai.ts                         ← Claude AI Service (NEW)
-│   │   │   ├── index.ts
-│   │   │   └── ... (AWS API services)
-│   │   │
-│   │   ├── aws/
-│   │   │   ├── client.ts
-│   │   │   ├── credentials.ts
-│   │   │   ├── ec2-service.ts
-│   │   │   ├── rds-service.ts                ← New Service (May 2026)
-│   │   │   ├── lambda-service.ts             ← New Service (May 2026)
-│   │   │   ├── cloudtrail-service.ts         ← New Service (May 2026)
-│   │   │   ├── security-hub-service.ts       ← New Service (May 2026)
-│   │   │   ├── s3-service.ts
-│   │   │   ├── iam-service.ts
-│   │   │   ├── cost-service.ts
-│   │   │   └── index.ts
-│   │   │
-│   │   ├── hooks/
-│   │   │   ├── use-ai-service.ts             ← AI Hooks (NEW)
-│   │   │   ├── use-aws-resources.ts
-│   │   │   ├── use-keyboard-shortcuts.ts
-│   │   │   └── index.ts
-│   │   │
-│   │   ├── utils/
-│   │   ├── export-utils.ts
-│   │   ├── pdf-export.ts
-│   │   ├── logger.ts
-│   │   ├── error-handler.ts
-│   │   └── constants.ts
-│   │
-│   ├── providers/
-│   ├── services/
-│   │   ├── auth-service.ts
-│   │   └── aws-service.ts
-│   │
-│   ├── styles/
-│   │   ├── index.css
-│   │   ├── tailwind.css
-│   │   ├── theme.css
-│   │   └── fonts.css
-│   │
-│   ├── types/
-│   │   └── index.ts
-│   │
-│   └── main.tsx
-│
-├── backend/
-│   ├── api.py                               ← Flask API
-│   ├── aws_resource_scanner.py
-│   ├── resource_manager.py
-│   ├── config.py
-│   ├── requirements.txt
-│   │
-│   ├── services/
-│   │   ├── ai_usage_monitor.py              ← AI Engine (NEW)
-│   │   ├── anomaly_detector.py
-│   │   ├── cost_engine.py
-│   │   ├── cost_forecasting.py
-│   │   ├── gcp_scanner.py
-│   │   ├── nl_query_engine.py
-│   │   ├── optimization_engine.py
-│   │   └── __init__.py
-│   │
-│   └── __pycache__/
-│
-├── public/
-├── .github/workflows/
-├── docs/
-│   ├── API_INTEGRATION.md
-│   ├── AWS_INTEGRATION.md
-│   ├── SETUP.md
-│   └── CONTRIBUTING.md
-│
-├── .env.local                              ← Frontend Env (Template)
-├── .env.example                            ← Backend Env (Template)
-├── vercel.json
-├── vite.config.ts
-├── tsconfig.json
-├── package.json
-├── LOCAL_SETUP_GUIDE.md                    ← Setup Instructions (NEW)
-├── ISSUES_RESOLVED.md                      ← Technical Details (NEW)
-├── README.md
-└── README_UPDATED.md                       ← This File
-```
-
----
-
-## Quick Start Guide
-
-## Prerequisites
-
-- **Node.js** 18+ and npm/yarn
-- **Python** 3.9+ and pip
-- **AWS Account** with credentials
-- **Anthropic API Key** for Claude AI (get from [Anthropic Console](https://console.anthropic.com))
-
----
-
-### Installation
-
-#### 1. Clone Repository
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/mudassirfaaiz15/Multi-Cloud-Infrastructure-Intelligence-Platform.git
-cd Multi-Cloud-Infrastructure-Intelligence-Platform
+git clone https://github.com/KvPradeepthi/multi-cloud-intelligence-platform.git
+cd multi-cloud-intelligence-platform
 ```
 
----
-
-### Frontend Setup
-
-#### 2. Install Frontend Dependencies
+### 2. Frontend Setup
 
 ```bash
-npm install
-```
-
-#### 3. Configure Frontend Environment
-
-Create `.env.local` in project root:
-
-```env
-# API Configuration
-VITE_API_URL=http://localhost:5000
-VITE_API_KEY=demo-key
-
-# Optional: Supabase Authentication
-VITE_SUPABASE_URL=your-supabase-url
-VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
-```
-
-#### 4. Start Frontend Server
-
-```bash
+npm install --legacy-peer-deps
+cp .env.example .env.local
 npm run dev
 ```
 
-Frontend will be available at: [http://localhost:5173](http://localhost:5173)
+The frontend runs at `http://localhost:5173`. By default (`VITE_DEMO_MODE=true` or without Supabase configured), the UI operates in demo mode so you can explore all dashboards offline.
 
----
-
-### Backend Setup
-
-#### 5. Prepare Backend Environment
-
-Navigate to backend directory:
+### 3. Backend Setup
 
 ```bash
 cd backend
-```
-
-#### 6. Create Virtual Environment
-
-```bash
-# Windows
 python -m venv venv
-venv\Scripts\activate
-
-# macOS/Linux
-python -m venv venv
-source venv/bin/activate
-```
-
-#### 7. Install Backend Dependencies
-
-```bash
+# Windows: venv\Scripts\activate
+# macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-#### 8. Configure Backend Environment
-
-Create `.env` file in `backend/` directory:
-
-```env
-# Flask Configuration
-FLASK_ENV=development
-SECRET_KEY=your-secret-key-12345
-
-# Claude AI Configuration (REQUIRED for AI features)
-ANTHROPIC_API_KEY=sk-your-actual-api-key-here
-
-# AWS Configuration
-AWS_REGION=us-east-1
-
-# Server Configuration
-HOST=localhost
-PORT=5000
-DEBUG=True
-```
-
-⚠️ **Important:** Get your `ANTHROPIC_API_KEY` from [Anthropic Console](https://console.anthropic.com)
-
-#### 9. Start Backend Server
-
-```bash
+cp .env.example .env
 python api.py
 ```
 
-Backend will be available at: [http://localhost:5000](http://localhost:5000)
+The Flask API starts on `http://localhost:5000` (health check: `GET /health`).
+
+> **Note:** On Windows, you can also run `start-local-dev.bat` or `node start-app.js` from the repository root.
 
 ---
 
-### Verify Installation
+## Cloud Credentials & Security Configuration
 
-#### Frontend Status
-
-- Navigate to [http://localhost:5173](http://localhost:5173)
-- Dashboard should load
-- AI Chat sidebar should be visible
-
-#### Backend Status
-
-- API health check: `curl http://localhost:5000/health` (if available)
-- Check terminal for Flask server logs
-
-#### AI Integration Status
-
-- Open AI Chat sidebar
-- Type a test query
-- Response should come from Claude API (or demo mode if offline)
+1. **AWS Credentials**: Configure `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_REGION` in `backend/.env`, or attach an IAM Role in hosted AWS environments. Follow least-privilege read-only IAM policies documented in [docs/AWS_INTEGRATION.md](./docs/AWS_INTEGRATION.md).
+2. **Production Secrets**: In `FLASK_ENV=production`, `SecurityConfig.init_app` enforces a >=32-character `JWT_SECRET_KEY` and an explicit `ENCRYPTION_KEY` (Fernet key). Demo users in `backend/routes/auth.py` are disabled in production by default (`ENABLE_DEMO_AUTH=false`).
+3. **Never commit `.env` files or real credentials.**
 
 ---
 
-## Build & Deployment
+## Testing & Verification
 
-### Frontend Build
+### Frontend
 
 ```bash
-npm run build
+npm run typecheck      # TypeScript compiler check
+npm run build          # Vite production bundle
+npm run test:run       # Vitest test suite
 ```
 
-This creates an optimized production bundle in `dist/` folder.
-
-#### Deploy to Vercel
+### Backend
 
 ```bash
-vercel --prod
+# Run unit & repository tests using in-memory SQLite
+FLASK_ENV=testing DATABASE_URL=sqlite:///:memory: python -m pytest backend/tests -v
 ```
 
----
-
-### Backend Deployment
-
-#### Docker Deployment
-
-```bash
-docker build -t console-sensei-backend .
-docker run -p 5000:5000 console-sensei-backend
-```
-
-#### Railway Deployment
-
-```bash
-railway up
-```
+> Live AWS integration tests (`@pytest.mark.integration` in `backend/tests/test_aws_services.py`) are skipped unless valid AWS credentials are provided in your environment.
 
 ---
 
-## Development
+## Deployment
 
-### Available Scripts
-
-#### Frontend
-
-```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm run lint         # Run TypeScript/ESLint
-npm test             # Run test suite
-npm test:coverage    # Generate coverage report
-```
-
-#### Backend
-
-```bash
-python api.py                 # Start Flask development server
-python -m pytest              # Run tests
-python -m pytest --cov        # Generate coverage
-```
+- **Docker Compose (Full Stack + Nginx)**:
+  ```bash
+  # Provide required secrets (SECRET_KEY, JWT_SECRET_KEY, ENCRYPTION_KEY) in environment or .env
+  docker compose -f docker-compose.prod.yml up --build -d
+  ```
+- **Frontend (Vercel)** & **CI/CD (GitHub Actions)**: See [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md).
 
 ---
 
-## Configuration
+## Documentation Index
 
-### Environment Variables Reference
-
-#### Frontend (.env.local)
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| VITE_API_URL | No | [localhost](http://localhost:5000) | Backend API base URL |
-| `VITE_API_KEY` | No | demo-key | API authentication key |
-| `VITE_SUPABASE_URL` | No | - | Supabase project URL |
-| VITE_SUPABASE_ANON_KEY | No | - | Supabase anonymous key |
-
-#### Backend (backend/.env)
-
-| Variable | Required | Default | Purpose |
-| --- | --- | --- | --- |
-| FLASK_ENV | Yes | production | Flask environment |
-| SECRET_KEY | Yes | - | Session/cookie secret |
-| ANTHROPIC_API_KEY | Yes | - | Claude API key |
-| AWS_REGION | No | us-east-1 | Default AWS region |
-| PORT | No | 5000 | Server port |
-| DEBUG | No | False | Debug mode |
+| Document | Description |
+| --- | --- |
+| [ARCHITECTURE.md](./ARCHITECTURE.md) | System architecture, database schema, RBAC, and provider abstraction |
+| [docs/SETUP.md](./docs/SETUP.md) | Detailed local setup and environment variable reference |
+| [docs/API.md](./docs/API.md) | Backend REST API and frontend service module documentation |
+| [docs/AWS_INTEGRATION.md](./docs/AWS_INTEGRATION.md) | IAM permissions, AWS services integrated, and credential best practices |
+| [docs/DEPLOYMENT.md](./docs/DEPLOYMENT.md) | Docker, Vercel, backend hosting, and GitHub Actions CI/CD guide |
+| [docs/CONTRIBUTING.md](./docs/CONTRIBUTING.md) | Contribution workflow and coding standards |
+| [backend/README.md](./backend/README.md) | Backend service layout, modules, and configuration |
+| [CHANGELOG.md](./CHANGELOG.md) | Release and maintenance history |
+| [ATTRIBUTIONS.md](./ATTRIBUTIONS.md) | Maintainer, original contributor, and third-party open-source credits |
 
 ---
 
-## Features Demo
+## License & Attribution
 
-### AI Chat Example
-
-**User:** "What are my top 3 cost drivers?"
-
-**Claude Response:**
-
-```text
-Based on your AWS environment analysis:
-
-1. EC2 Compute — $2,140/month (41%)
-   • 23% of instances have <10% CPU utilization
-   • Recommendation: Right-size underutilized instances
-
-2. RDS Database — $640/month (12%)
-   • Multi-AZ deployment running continuously
-   • Recommendation: Consider Single-AZ for dev environments
-
-3. BigQuery (GCP) — $890/month (17%)
-   • High query costs from exploratory queries
-   • Recommendation: Implement query result caching
-
-Estimated savings opportunity: $489/month (9% reduction)
-```
-
-### Demo Mode
-
-When backend is offline, the platform displays realistic mock data:
-
-- Full dashboard functionality
-- Interactive charts and metrics
-- AI Chat with demo responses
-- All features except real API data
-
----
-
-## Performance Optimizations
-
-- **Code Splitting** - Lazy load components and routes
-- **Lazy Loading** - Dynamic imports for heavy modules
-- **Tree Shaking** - Remove unused code
-- **Minification** - Optimized bundle size
-- **React Suspense** - Streaming components
-- **Request Batching** - Efficient API calls
-- **Tailwind Purging** - Remove unused CSS
-- **Bundle Compression** - Gzip optimization
-- **Image Optimization** - WebP & responsive images
-- **Caching Strategy** - React Query cache management
-
-### Results
-
-- **Bundle Size:** ~120 KB gzipped
-- **First Paint:** ~800ms
-- **Interactive:** ~1.2s
-- **Lighthouse Score:** 94 (Desktop)
-
----
-
-## Security Features
-
-- JWT Authentication with expiry
-
-- JWT Authentication with expiry
-- HTTPS/TLS Encryption
-- Secure credential handling
-- Role-Based Access Control (RBAC)
-- API Key Authentication
-- Protected API Routes
-- Token refresh mechanism
-- Input validation with Zod
-- XSS Protection
-- CSRF Prevention
-- Rate Limiting
-- Audit Logging
-
----
-
-## Testing
-
-```bash
-# Frontend tests
-npm test
-
-# Backend tests
-python -m pytest
-
-# Coverage reports
-npm test:coverage
-python -m pytest --cov
-```
-
-### Test Coverage
-
-- Component Testing (70%)
-- API Testing (75%)
-- Hook Testing (80%)
-- Integration Testing (65%)
-- E2E Testing (Coming Soon)
-
----
-
-## Documentation
-
-- **[Setup Guide](./LOCAL_SETUP_GUIDE.md)** - Complete local development setup
-- **[API Documentation](./docs/API_INTEGRATION.md)** - API endpoints and payloads
-- **[AWS Integration](./docs/AWS_INTEGRATION.md)** - AWS credentials and permissions
-- **[Troubleshooting](./docs/SETUP.md)** - Common issues and fixes
-- **[Contributing Guide](./docs/CONTRIBUTING.md)** - How to contribute
-
----
-
-## Architecture Highlights
-
-### Frontend Architecture
-
-- **Component-Based** - Reusable, modular components
-- **Custom Hooks** - AI service hooks for easy integration
-- **Context API** - Global state management
-- **React Query** - Server state management
-- **Vite + TypeScript** - Modern build tooling
-
-### Backend Architecture
-
-- **REST API** - Clean, RESTful endpoints
-- **Service Layer** - Separation of concerns
-- **AI Integration** - Claude API with fallback
-- **boto3 Integration** - AWS SDK wrapper
-- **Error Handling** - Comprehensive error management
-- **Logging** - Structured logging system
-
-### AI Integration
-
-- **Claude 3.5 Sonnet** - Latest AI model
-- **Context Management** - Multi-turn conversations
-- **Fallback Mode** - Demo responses when offline
-- **Rate Limiting** - API quota management
-- **Error Recovery** - Graceful degradation
-
----
-
-## Browser Support
-
-- Chrome 90+
-- Firefox 88+
-- Safari 14+
-- Edge 90+
-- Mobile Chrome/Safari
-
----
-
-## Known Limitations
-
-- Real AWS integration requires valid credentials
-- CloudTrail requires CloudTrail enabled on AWS account
-- Security Hub requires Security Hub enabled
-- Some queries require >= 1 day historical data
-
----
-
-## Roadmap
-
-### Phase 2 (Q3 2026)
-
-- [ ] Slack Integration
-- [ ] Terraform Integration
-- [ ] Advanced Scheduling
-- [ ] Custom Dashboard Widgets
-
-### Phase 3 (Q4 2026)
-
-- [ ] Multi-Cloud Support (GCP, Azure)
-- [ ] Machine Learning Predictions
-- [ ] Advanced Compliance Reporting
-- [ ] Mobile App
-
----
-
-## Key Highlights
-
-**AI-Powered Intelligence** - Claude integration for natural language queries
-**Zero TypeScript Errors** - Production-ready code quality
-**Real-time API Integration** - All components connected to live data
-**Demo Mode** - Test without API keys
-**Enterprise-grade Security** - JWT, RBAC, encryption
-**AWS Multi-Service Support** - 13+ AWS services monitored
-**FinOps Dashboard** - Real-time cost intelligence
-**Security Audit** - IAM analysis and compliance
-**CloudTrail Integration** - Activity monitoring
-**Scalable Architecture** - Handles 50+ concurrent users
-**Rapid Deployment** - Vercel + Railway ready
-
----
-
-## Performance Benchmarks
-
-| Metric | Target | Achieved |
-| --- | --- | --- |
-| Lighthouse Score | 90+ | 94 |
-| Page Load Time | 2s | 1.2s |
-| API Response | 3s | 1.5s |
-| Bundle Size | 150 KB | 120 KB |
-| Uptime | 99.5% | 99.7% |
-| Concurrent Users | 50+ | 100+ |
-
----
-
-## Troubleshooting
-
-### Issue: "Cannot connect to backend API"
-
-**Solution:**
-
-1. Ensure Flask backend is running: `python api.py`
-2. Check `VITE_API_URL` in `.env.local`
-3. Verify backend on `http://localhost:5000`
-
-### Issue: "AI Chat not responding"
-
-**Solution:**
-
-1. Verify `ANTHROPIC_API_KEY` is set in `backend/.env`
-2. Check API key is valid at [Anthropic Console](https://console.anthropic.com)
-3. Restart backend server
-4. Check browser console for errors
-
-### Issue: "TypeScript compilation errors"
-
-**Solution:**
-
-```bash
-# Clear cache and reinstall
-rm -rf node_modules package-lock.json
-npm install
-npm run build
-```
-
-### Issue: "Port 5000 or 5173 already in use"
-
-**Solution:**
-
-```bash
-# Change ports
-npm run dev -- --port 5174
-PORT=5001 python api.py
-```
-
----
-
-## Contributing
-
-Contributions are welcome! Please:
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
-See [Contributing Guide](./docs/CONTRIBUTING.md) for details.
-
----
-
-## Conclusion
-
-**CONSOLE SENSEI CLOUD OPS** is a production-ready cloud operations intelligence platform that combines:
-
-- **Real-time Infrastructure Visibility** - See all your AWS resources
-- **Intelligent FinOps** - Optimize cloud spending with AI insights
-- **Security Auditing** - Detect and remediate security risks
-- **Operational Analytics** - Understand infrastructure changes
-- **Team Collaboration** - Manage access and permissions
-- **AI-Powered Insights** - Claude-powered cloud assistant
-
-It demonstrates strong engineering practices, scalable architecture, enterprise-grade AWS integration, and modern cloud operations expertise.
-
----
-
-## Support & Contact
-
-- **GitHub Issues** - Report bugs or request features
-- **GitHub Discussions** - Ask questions and share ideas
-- **Documentation** - Check [docs/](./docs/) folder
-
----
-
-## License
-
-This project is licensed under the **MIT License** - see LICENSE file for details.
-
----
-
+Licensed under the **MIT License** — see [LICENSE](./LICENSE) and [ATTRIBUTIONS.md](./ATTRIBUTIONS.md).  
+Maintained by **Veera Pradeepthi Kamichetty** ([github.com/KvPradeepthi](https://github.com/KvPradeepthi)).

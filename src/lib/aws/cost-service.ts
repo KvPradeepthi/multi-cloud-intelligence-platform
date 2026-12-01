@@ -153,7 +153,7 @@ export async function getCostSummary(): Promise<CostSummary> {
     const currentRange = getCurrentMonthRange();
     const currentResponse = await client.send(
         new GetCostAndUsageCommand({
-            TimePeriod: currentRange,
+            TimePeriod: { Start: currentRange.start, End: currentRange.end },
             Granularity: 'MONTHLY',
             Metrics: ['UnblendedCost'],
         })
@@ -167,7 +167,7 @@ export async function getCostSummary(): Promise<CostSummary> {
     const prevRange = getPreviousMonthRange();
     const prevResponse = await client.send(
         new GetCostAndUsageCommand({
-            TimePeriod: prevRange,
+            TimePeriod: { Start: prevRange.start, End: prevRange.end },
             Granularity: 'MONTHLY',
             Metrics: ['UnblendedCost'],
         })
